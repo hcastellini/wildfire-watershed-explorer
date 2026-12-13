@@ -58,9 +58,25 @@ export function bareSoil(sev, years, forest) {
   return clamp(dry * ratio, 0, mx);
 }
 
+/** Table 10 C at the ground cover left this many years after fire (low, high). */
 export function postFireC(sev, years, forest) {
   return cFromCover(100 - bareSoil(sev, years, forest));
 }
+
+// Table 10 has no forest floor: at full ground cover it still gives 0.003 to 0.011, above undisturbed forest
+// (Table 11). So for land whose pre-fire C is below that, the fire adds only Table 10's excess over full cover,
+// and C returns exactly to its pre-fire value once the ground is covered again (MODEL.md step 7, Assumption A8).
+// Other land keeps the larger of the two, as before. Changes year-0 results by about 1% and year-1 by under 3%.
+export const C_FULL_COVER = cFromCover(95);
+export function cAfterFire(cCover, cBase, cFull) {
+  return cBase < cFull ? cBase + Math.max(cCover - cFull, 0) : Math.max(cCover, cBase);
+}
+
+// Years since fire. The ground-cover curves come from plots measured for up to about 7 years (Hayman Fire,
+// Robichaud et al. 2013); later years extend the curves. The debris-flow model's data cover the first 2 years.
+export const YEARS_MAX = 20;
+export const YEARS_MEASURED = 7;
+export const DEBRIS_YEARS_DATA = 2;
 
 // Step 3: InVEST SDR defaults
 export const sdrOf = (ic) => 0.8 / (1 + Math.exp((0.5 - ic) / 2));
@@ -78,6 +94,24 @@ export const M1 = { b: -3.63, c1: 0.41, c2: 0.67, c3: 0.70 };
 export const DNBR = { 1: [100, 269], 2: [270, 659], 3: [660, 1000] }; // Key & Benson 2006 class ranges
 export const DNBR_UNBURNED_LOW = [0, 99];
 export const DEBRIS_MIN_KM2 = 0.2, DEBRIS_MAX_KM2 = 8;
+
+// Debris flows after the first season (MODEL.md step 4, "Later years"; Assumption A9). Graber et al. 2026 extend M1
+// to later years with burn severity remeasured from new satellite images. The app has no later images, so it
+// scales each pixel's dNBR by the share of its first-season bare ground still bare. A moderate or high pixel counts
+// toward X1 by the share of its class's scaled dNBR range still at 270 or more (all of it in the first season), so
+// X1 falls smoothly. When every scaled class midpoint is below 100 (the unburned range), the model no longer applies.
+export const DNBR_MID = [50, 185, 465, 830]; // class midpoints: unburned-low (MTBS), low, moderate, high
+export const DNBR_MOD_MIN = 270, DNBR_BURNED_MIN = 100;
+/** dNBR scale for severity class k (0 MTBS unburned-low, 1 low, 2 moderate, 3 high) at this many years. */
+/** Share of a class's dNBR range [lo, hi], scaled by s, that is still moderate or high (270 or more). */
+export function x1Share([lo, hi], s) {
+  return s > 0 ? Math.min(Math.max((hi * s - DNBR_MOD_MIN) / ((hi - lo) * s), 0), 1) : 0;
+}
+export function dnbrScale(k, years, forest) {
+  const s = Math.max(k, 1);
+  const b0 = bareSoil(s, 0, forest);
+  return b0 > 0 ? bareSoil(s, years, forest) / b0 : 0;
+}
 
 export function staley(x1, x2, x3, i15) {
   const r = i15 * 0.25;

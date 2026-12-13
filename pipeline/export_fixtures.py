@@ -9,9 +9,9 @@ import rasterio
 from PIL import Image
 from pyproj import Transformer
 from config import ROOT, OUT, WATERSHEDS
-from reference_model import Watershed, run, mtbs_sev
+from reference_model import Watershed, run, mtbs_sev, YEARS_MAX
 
-CASES = [(0, 24), (2, 48), (5, 12)]
+CASES = [(0, 24), (2, 48), (5, 12), (12, 24)]
 
 
 def tolist(x):
@@ -33,11 +33,12 @@ def main():
             sev, dn = mtbs_sev(w.mtbs(f["id"]))
             for years, i15 in CASES:
                 r = run(w, sev, years, i15, dn)
-                fixtures.append(dict(ws=ws, fire=f["id"], years=years, i15=i15,
+                fixtures.append(dict(ws=ws, fire=f["id"], years=years, i15=i15, recovered=bool(r.get("recovered")),
                                      area_km2=r["area_km2"], erosion_before=r["erosion_before"], erosion_after=r["erosion_after"],
                                      delivered=r["delivered_t_yr"], storm=r["storm_t"],
                                      points=[dict(name=p["name"], fl=p["fl"], dC_avg=p["dC_avg"], dC_storm=p["dC_storm"]) for p in r["points"]],
-                                     debris=(dict(n=r["debris"]["n"], p_max=r["debris"]["p_max"], n_over_50=r["debris"]["n_over_50"]) if "debris" in r else None)))
+                                     debris=(dict(n=r["debris"]["n"], p_max=r["debris"]["p_max"], n_over_50=r["debris"]["n_over_50"])
+                                             if "p_max" in r["debris"] else dict(n=r["debris"]["n"], not_applicable=r["debris"]["not_applicable"]))))
             if ws == "poudre" and f["name"].startswith("High Park"):
                 story = make_story(w, f, sev, dn)
     (ROOT / "tests" / "fixtures").mkdir(parents=True, exist_ok=True)
@@ -58,7 +59,7 @@ def make_story(w, f, sev, dn):
         lon, lat = tf.transform(T[2] + (col + 0.5) * T[0], T[5] + (row + 0.5) * T[4])
         drains.append([round(lon, 5), round(lat, 5), round(float(plo), 3), round(float(phi), 3)])
     rec = []
-    for y in range(0, 11):
+    for y in range(0, YEARS_MAX + 1):
         rr = run(w, sev, y, i15, dn)
         town = [p for p in rr["points"] if p["name"].startswith("town")]
         rec.append(dict(years=y, delivered=rr["delivered_t_yr"], erosion_after=rr["erosion_after"],

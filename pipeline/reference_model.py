@@ -61,9 +61,38 @@ def bare_soil(sev, years, forest):
 
 
 def post_fire_c(sev, years, forest):
+    """Table 10 C at the ground cover left this many years after fire (low, high)."""
     cover = 100.0 - bare_soil(sev, years, forest)
     g, w = c_from_cover(cover)
     return float(g), float(w)
+
+
+# Table 10 has no forest floor: at full cover it gives 0.003-0.011, above undisturbed forest. Land whose pre-fire C
+# is below that gets only Table 10's excess over full cover, so C returns to its pre-fire value once the ground is
+# covered again; other land keeps the larger of the two (MODEL.md step 7, Assumption A8).
+C_FULL_COVER = tuple(float(v) for v in c_from_cover(95.0))
+
+
+def c_after_fire(c_cover, c_base, c_full):
+    return np.where(c_base < c_full, c_base + np.maximum(c_cover - c_full, 0), np.maximum(c_cover, c_base))
+
+
+YEARS_MAX, YEARS_MEASURED, DEBRIS_YEARS_DATA = 20, 7, 2
+# Debris flows after the first season (MODEL.md step 4, "Later years"; Assumption A9): each class's dNBR scaled by the share of its
+# first-season bare ground still bare. Class k: 0 MTBS unburned-to-low, 1 low, 2 moderate, 3 high.
+DNBR_MID = (50, 185, 465, 830)
+DNBR_MOD_MIN, DNBR_BURNED_MIN = 270, 100
+
+
+def x1_share(lo, hi, s):
+    """Share of a class's dNBR range [lo, hi], scaled by s, still at 270 or more (moderate or high)."""
+    return float(np.clip((hi * s - DNBR_MOD_MIN) / ((hi - lo) * s), 0, 1)) if s > 0 else 0.0
+
+
+def dnbr_scale(k, years, forest):
+    s = max(k, 1)
+    b0 = bare_soil(s, 0, forest)
+    return bare_soil(s, years, forest) / b0 if b0 > 0 else 0.0
 
 
 # ---- step 3: SDR ----------------------------------------------------------------------------------------
@@ -213,8 +242,12 @@ def run(w: Watershed, sev, years=0, i15=24.0, dnbr=None, c_scale=None, burned_sd
             g, ww = g * c_scale[0], ww * c_scale[1]
         m = sev == s
         cpl[m] = g; cph[m] = ww
-    cpl = np.where(burned, np.maximum(cpl, w.cb_lo), w.cb_lo)
-    cph = np.where(burned, np.maximum(cph, w.cb_hi), w.cb_hi)
+    if c_scale is None:
+        cpl = np.where(burned, c_after_fire(cpl, w.cb_lo, C_FULL_COVER[0]), w.cb_lo)
+        cph = np.where(burned, c_after_fire(cph, w.cb_hi, C_FULL_COVER[1]), w.cb_hi)
+    else:  # the calibrated chain keeps its documented rule, C_cal = max(C_before, s x C_after) (step 2b)
+        cpl = np.where(burned, np.maximum(cpl, w.cb_lo), w.cb_lo)
+        cph = np.where(burned, np.maximum(cph, w.cb_hi), w.cb_hi)
     rk = w.R * w.kls
     a_before_lo = rk * w.cb_lo; a_before_hi = rk * w.cb_hi
     a_after_lo = rk * cpl; a_after_hi = rk * cph
@@ -259,7 +292,10 @@ def run(w: Watershed, sev, years=0, i15=24.0, dnbr=None, c_scale=None, burned_sd
         res['fl_storm'] = (11.57 * Ls_lo / qq, 11.57 * Ls_hi / qq)      # every flowline, mg/L added on a storm day
     touched = np.flatnonzero(own > 0)
     if touched.size == 0:
+        # a burn with no extra sediment: ground cover is back to its pre-fire value (step 7)
         res["points"] = []
+        res["recovered"] = bool(burned.any())
+        res["debris"] = debris(w, sev, i15, dnbr, years)
         return res
     # burn outlet: start at the flowline carrying the most extra load, follow it downstream, and stop at the last
     # flowline where more fire sediment still joins (from its own burned ground or from a burned tributary).
@@ -302,28 +338,27 @@ def run(w: Watershed, sev, years=0, i15=24.0, dnbr=None, c_scale=None, burned_sd
         res["points"].append(dict(name=name, fl=i, q=q, da=w.fl_da[i], dC_avg=avg, dC_storm=storm, ntu=ntu,
                                   treat=(treatment_level(ntu[0]), treatment_level(ntu[1])),
                                   fish=(fish_level(sevf[0]), fish_level(sevf[1])), sev=sevf))
-    # debris flow (0-2 years only)
-    if years <= 2:
-        res["debris"] = debris(w, sev, i15, dnbr)
+    res["debris"] = debris(w, sev, i15, dnbr, years)
     return res
 
 
-def debris(w, sev, i15, dnbr=None):
-    n = w.H * w.W
+def debris(w, sev, i15, dnbr=None, years=0):
+    """USGS M1 likelihood per small burned drainage; after year 0 each class's dNBR is scaled for recovery."""
+    forest = w.meta["forest"]
     valid = w.dom.ravel().astype(np.float64)
-    burned = (sev > 0).ravel()
     if dnbr is None:
         lo = np.zeros(sev.shape); hi = np.zeros(sev.shape)
-        for s in (1, 2, 3):
-            lo[sev == s], hi[sev == s] = DNBR[s]
+        for s_ in (1, 2, 3):
+            lo[sev == s_], hi[sev == s_] = DNBR[s_]
     else:
         lo, hi = dnbr
-    x1w = ((sev >= 2) & w.steep).ravel().astype(np.float64)
+    k = np.select([lo >= 660, lo >= 270, lo >= 100, hi > 0], [3, 2, 1, 0], -1).ravel()
+    burned = (sev > 0).ravel()
+    steep = w.steep.ravel()
     acc = _acc(w.order, w.ds, valid)
     a_b = _acc(w.order, w.ds, burned.astype(np.float64))
-    a_x1 = _acc(w.order, w.ds, x1w)
-    a_lo = _acc(w.order, w.ds, lo.ravel().astype(np.float64))
-    a_hi = _acc(w.order, w.ds, hi.ravel().astype(np.float64))
+    n_k = [_acc(w.order, w.ds, (k == c).astype(np.float64)) for c in range(4)]
+    st = {c: _acc(w.order, w.ds, ((sev.ravel() == c) & steep).astype(np.float64)) for c in (2, 3)}
     a_kf = _acc(w.order, w.ds, w.kf.ravel() * valid)
     px_km2 = CELL * CELL / 1e6
     amin, amax = 0.2 / px_km2, 8.0 / px_km2
@@ -331,10 +366,20 @@ def debris(w, sev, i15, dnbr=None):
     dsa = np.where(ds >= 0, acc[np.maximum(ds, 0)], np.inf)
     outl = (valid > 0) & (acc >= amin) & (acc <= amax) & (dsa > amax) & (a_b > 0)
     idx = np.flatnonzero(outl)
-    x1 = a_x1[idx] / acc[idx]; x3 = a_kf[idx] / acc[idx]
-    p_lo = staley(x1, a_lo[idx] / acc[idx] / 1000, x3, i15)
-    p_hi = staley(x1, a_hi[idx] / acc[idx] / 1000, x3, i15)
-    return dict(n=int(idx.size), p_max=(float(p_lo.max()) if idx.size else 0, float(p_hi.max()) if idx.size else 0),
+    sc = [dnbr_scale(c, years, forest) for c in range(4)]
+    out = dict(n=int(idx.size), extended=years > DEBRIS_YEARS_DATA)
+    present = [bool((k == c).any()) for c in range(4)]
+    if not any(p and DNBR_MID[c] * sc[c] >= DNBR_BURNED_MIN for c, p in enumerate(present)):
+        return dict(out, not_applicable="recovered")
+    rng = [DNBR_MTBS_UNBURNED_LOW, DNBR[1], DNBR[2], DNBR[3]]
+    a = acc[idx]
+    x1 = sum(x1_share(*rng[c], sc[c]) * st[c][idx] for c in (2, 3)) / a
+    x2_lo = sum(rng[c][0] * sc[c] * n_k[c][idx] for c in range(4)) / a / 1000
+    x2_hi = sum(rng[c][1] * sc[c] * n_k[c][idx] for c in range(4)) / a / 1000
+    x3 = a_kf[idx] / a
+    p_lo = staley(x1, x2_lo, x3, i15)
+    p_hi = staley(x1, x2_hi, x3, i15)
+    return dict(out, p_max=(float(p_lo.max()) if idx.size else 0, float(p_hi.max()) if idx.size else 0),
                 n_over_50=(int((p_lo >= 0.5).sum()), int((p_hi >= 0.5).sum())), idx=idx, p_lo=p_lo, p_hi=p_hi)
 
 

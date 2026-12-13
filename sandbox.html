@@ -55,13 +55,14 @@
           <p class="hint" id="sev-hint"></p>
         </div>
         <div class="field">
-          <label for="storm">First storm: rain in its peak 15 minutes</label>
+          <label for="storm">Storm: rain in its peak 15 minutes</label>
           <select id="storm"></select>
           <p class="hint" id="storm-hint"></p>
         </div>
         <div class="field">
           <label for="years">Years since the fire: <output id="years-out" for="years">0 (first season)</output></label>
-          <input type="range" id="years" min="0" max="10" step="1" value="0" />
+          <input type="range" id="years" min="0" max="20" step="1" value="0" aria-describedby="years-hint" />
+          <p class="hint" id="years-hint">Ground-cover recovery was measured on burned plots for up to about 7 years. Later years extend those curves.</p>
         </div>
       </section>
 

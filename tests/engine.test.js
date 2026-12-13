@@ -38,6 +38,7 @@ for (const c of ref) {
     e.setBurn(await tif(`${c.ws}/mtbs_${c.fire}.tif`));
     const r = e.compute({ years: c.years, i15: c.i15 });
     assert.ok(close(r.areaKm2, c.area_km2), 'area');
+    assert.equal(Boolean(r.recovered), c.recovered, 'recovered');
     pair(r.erosionBefore, c.erosion_before, 'erosion before');
     pair(r.erosionAfter, c.erosion_after, 'erosion after');
     pair(r.delivered, c.delivered, 'delivered', 2e-3);
@@ -48,7 +49,9 @@ for (const c of ref) {
       pair(p.avg, c.points[k].dC_avg, `point ${k} avg`, 2e-3);
       pair(p.storm, c.points[k].dC_storm, `point ${k} storm`, 2e-3);
     });
-    if (c.debris) {
+    if (c.debris && c.debris.not_applicable) {
+      assert.equal(r.debris.notApplicable, c.debris.not_applicable, 'debris model no longer applies');
+    } else if (c.debris) {
       assert.equal(r.debris.n, c.debris.n, 'drainages');
       pair(r.debris.pMax, c.debris.p_max, 'debris pmax');
       assert.deepEqual(r.debris.n50, c.debris.n_over_50, 'debris n50');

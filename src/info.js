@@ -97,8 +97,8 @@ export const INFO = {
     },
   },
   debris: {
-    title: 'First-storm debris-flow likelihood',
-    plain: 'In the first two years after a fire, a short burst of hard rain on steep, badly burned slopes can turn runoff into a debris flow: a fast slurry of mud, rocks and logs. USGS estimates the chance for small drainages with a statistical model built from more than 1,500 observed post-fire storms. The app runs it for each drainage of 8 km² or less that has burned ground upslope.',
+    title: 'Debris-flow likelihood',
+    plain: 'Mostly in the first two years after a fire, a short burst of hard rain on steep, badly burned slopes can turn runoff into a debris flow: a fast slurry of mud, rocks and logs. USGS estimates the chance for small drainages with a statistical model built from more than 1,500 observed post-fire storms. The app runs it for each drainage of 8 km² or less that has burned ground upslope.',
     equation: 'x = −3.63 + 0.41·X1·R + 0.67·X2·R + 0.70·X3·R\nP = eˣ / (1 + eˣ)',
     terms: 'X1: share of the drainage burned at moderate or high severity on slopes of 23° or more. X2: average burn severity (dNBR ÷ 1000). X3: average soil erodibility (K). R: rain in the peak 15 minutes (mm). The range uses the low and high ends of each burn-severity class.',
     sources: [
@@ -107,9 +107,11 @@ export const INFO = {
       { text: 'Official assessments for the comparison: U.S. Geological Survey, 2025, 2020 and 2022 Post-Wildfire Debris-Flow Hazard Assessments (ScienceBase, public domain).', tag: AG },
       { text: 'dNBR ranges by severity class: Key & Benson 2006, FIREMON (USDA Forest Service RMRS-GTR-164).', tag: AG },
       { text: 'Rainfall recurrence: NOAA Atlas 14 (Colorado and New Mexico; no Atlas 14 for Oregon), one location per watershed.', tag: AS },
+      { text: 'Later years: USGS researchers extended the same model to later years by feeding it burn severity remeasured from new satellite images as the burned area recovers (Graber et al. 2026, Geosphere, doi:10.1130/GES02936.1). The app has no later images, so it scales each severity class down by the share of its bare ground still bare. Past year 2 this is a rough extension.', tag: AS },
+      { text: 'Storms needed after recovery: three years after a fire, a 10- to 25-year storm was needed to trigger debris flows (Hoch et al. 2021, JGR Earth Surface, doi:10.1029/2021JF006374).', tag: PR },
     ],
     limits: [
-      'Applies only to drainages of about 0.2 to 8 km² in the first two years after a fire. Outside that, the card says the model does not apply.',
+      'Built for drainages of about 0.2 to 8 km² in the first two years after a fire. Later years scale the burn severity down as plants return. Once every burned class has scaled into the unburned range, the card says the model no longer applies.',
       'Built mostly from southern California data and tested elsewhere in the West; less tested in wet Oregon forests.',
       'Gives the chance that a debris flow starts somewhere in a drainage, not how big it is or where it goes.',
       'For real fires, USGS publishes assessments within days. Use those, not this app.',
@@ -167,13 +169,16 @@ export const INFO = {
   recovery: {
     title: 'Recovery over the years',
     plain: 'Plants and fallen needles return, bare ground shrinks, and erosion drops back toward what it was before the fire. In the measurements the app uses, wetter forests regrow ground cover faster than dry ones. The slider moves the bare-ground share along curves measured on burned plots.',
-    equation: 'dry forest, bare soil (%): high 65.9 − 23.6 ln t · moderate 41.2 − 12.5 ln t · low 26.5 − 11.4 ln t\nmoist forest, high: 58 − 29 ln t (moderate and low scaled)\nt = years since fire ("0" means the first season, t = 0.25)',
+    equation: 'dry forest, bare soil (%): high 65.9 − 23.6 ln t · moderate 41.2 − 12.5 ln t · low 26.5 − 11.4 ln t\nmoist forest, high: 58 − 29 ln t (moderate and low scaled)\nt = years since fire ("0" means the first season, t = 0.25)\nforest C after fire = C before + (Table 10 C at that cover − Table 10 C at full cover)',
     sources: [
       { text: 'Dry conifer forest: Benavides-Solorio & MacDonald 2005, Colorado Front Range plots.', tag: PR },
       { text: 'Moist conifer forest: fit by this project to ground-cover recovery on untreated plots at fires in Idaho and Washington (Robichaud et al. 2013, Catena 105).', tag: AS },
+      { text: 'Return to the pre-fire value: Table 10 has no forest floor, so even at full ground cover it gives a C above undisturbed forest. The app adds only the part above full cover to the forest\'s own C, so erosion returns to its pre-fire value once the ground is covered.', tag: AS },
+      { text: 'Years past about 7 extend the curves: the longest plot records (Hayman Fire, Colorado) ran about 7 years (Robichaud et al. 2013).', tag: AS },
     ],
     limits: [
       'Two curves stand in for many vegetation types; grass and shrub patches in a forest fire use the forest curve.',
+      'The dry-forest moderate curve is the weakest fit (R² 0.33) and falls slowly, so moderate patches there take longer than high ones to grow back fully. Treat the late years as rough.',
       'Repeat fires, drought and salvage logging slow recovery. Sediment already in channels keeps moving for years after the hillslopes heal; that is not modeled.',
     ],
     uncertainty: 'How fast ground cover returns, which varies with weather and soils.',

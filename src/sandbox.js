@@ -8,7 +8,7 @@ import * as Plot from '@observablehq/plot';
 import { chrome, getJSON, range, sig, pct, infoButton, levelRange, escapeHtml, concRange, beyondLevel, BEYOND_MGL, DATA } from './common.js';
 import { baseStyle, setBasemap, animateDash, BASEMAPS } from './map/style.js';
 import { startWorker } from './model/client.js';
-import { STORMS, recurrence, TREAT_LEVELS, FISH_LEVELS, MEASURED, FISH_HOURS } from './model/core.js';
+import { STORMS, recurrence, TREAT_LEVELS, FISH_LEVELS, MEASURED, FISH_HOURS, YEARS_MAX, YEARS_MEASURED, DEBRIS_YEARS_DATA } from './model/core.js';
 import { DEBRIS_BINS, EROSION_LEGEND, SEV_COLORS, SEV_LABELS, KF_LEGEND, NLCD_CLASSES, rgb } from './model/colors.js';
 
 chrome('sandbox.html');
@@ -97,7 +97,7 @@ $('#real-fire').addEventListener('change', (e) => {
 $('#btn-clear').addEventListener('click', async () => {
   state.token++; // drop any result still on its way
   draw.clear();
-  state.burn = null;
+  state.burn = null; state.pending = null;
   $('#real-fire').value = '';
   await call({ type: 'clear' });
   clearResults();
@@ -156,10 +156,11 @@ function updateStormHint() {
 $('#storm').addEventListener('change', (e) => { state.i15 = Number(e.target.value); compute(); });
 
 const yearsOut = $('#years-out');
+const yearsLabel = (y) => (y === 0 ? '0 (first season)' : y > YEARS_MEASURED ? `${y} (past the measured years)` : String(y));
 let yearTimer = 0;
 $('#years').addEventListener('input', (e) => {
   state.years = Number(e.target.value);
-  yearsOut.textContent = state.years === 0 ? '0 (first season)' : String(state.years);
+  yearsOut.textContent = yearsLabel(state.years);
   clearTimeout(yearTimer);
   yearTimer = setTimeout(compute, 60);
 });
@@ -173,6 +174,7 @@ function status(msg, busy = false) { $('#status').innerHTML = busy ? `<span clas
 async function loadWatershed(ws) {
   state.ready = false;
   state.burn = null;
+  state.pending = null;
   draw.clear();
   clearResults();
   status('Loading watershed data (a few seconds; longer on older phones)…', true);
@@ -196,6 +198,8 @@ async function loadWatershed(ws) {
   console.info(`[wwe] ${ws} loaded in ${loadS} s; [fetch ms, decode ms] per file and engine ms:`, JSON.stringify(lr.timing));
   status(`Ready. Data loaded in ${loadS} s.`);
   state.ready = true;
+  // a fire chosen while the data were loading runs now
+  if (state.pending) { const p = state.pending; state.pending = null; setBurn(p); }
   state.layers = {};
   refreshRasterOverlays();
   history.replaceState(null, '', `#ws=${ws}`);
@@ -229,7 +233,11 @@ function setVectorLayers() {
 
 // ---------------------------------------------------------------- burn + compute
 async function setBurn(burn) {
-  if (!state.ready) return;
+  if (!state.ready) {
+    state.pending = burn;
+    status('Still loading the watershed data. Your fire will run as soon as it is ready.', true);
+    return;
+  }
   state.burn = burn;
   $('#btn-clear').disabled = false;
   updateSevHint();
@@ -293,8 +301,8 @@ async function compute() {
     status('');
     return;
   }
-  renderCards(r);
-  renderMap(r);
+  if (r.recovered) { renderRecovered(r); renderMap(r); }
+  else { renderCards(r); renderMap(r); }
   status(`${state.burn && state.burn.kind === 'fire' ? 'Real fire' : 'Your fire'}: ${sig(r.areaKm2, 2)} km² burned. Results updated.`);
 }
 
@@ -371,16 +379,9 @@ function renderCards(r) {
     ${measuredHtml}
     <p class="why">The year average spreads a year of extra sediment over every day. Rivers carry most of it on a few storm days, so typical days change much less. Sand settling in reservoirs and channels is left out.</p>`));
   // debris
-  let dHtml;
-  if (r.debris.notApplicable) {
-    dHtml = `<p class="big">Model does not apply</p><p class="sub">It covers only the first two years after a fire.</p>`;
-  } else if (r.debris.n === 0) {
-    dHtml = `<p class="big">Model does not apply here</p><p class="sub">No small drainages (0.2 to 8 km²) with burned ground. The model covers only small drainages.</p>`;
-  } else {
-    dHtml = `<p class="big">${probRange(r.debris.pMax)}</p>
-      <p class="sub">highest chance of a debris flow in any of the ${r.debris.n} small burned drainages, for a ${state.i15} mm/h burst of rain. ${rangeCount(r.debris.n50)} of them have a 50% or higher chance.</p>
-      <p class="why">Range driven by burn severity and storm intensity. Dots on the map show each drainage.</p>`;
-    const od = b.kind === 'fire' ? state.official[b.id] : null;
+  let dHtml = debrisHtml(r);
+  if (!r.debris.notApplicable && r.debris.n > 0) {
+    const od = b.kind === 'fire' && state.years === 0 ? state.official[b.id] : null;
     if (od) {
       const k = od.intensities.indexOf(state.i15);
       if (k >= 0) {
@@ -393,7 +394,7 @@ function renderCards(r) {
       }
     }
   }
-  html.push(card('debris', 'First-storm debris flows', dHtml, r.debris.n && !r.debris.notApplicable ? '' : 'muted'));
+  html.push(card('debris', 'Debris flows', dHtml, r.debris.n && !r.debris.notApplicable ? '' : 'muted'));
   // treatment
   const town = r.points.find((p) => p.kind === 'town');
   const tp = town || r.points[r.points.length - 1];
@@ -413,6 +414,34 @@ function renderCards(r) {
   drawRecovery(r);
 }
 
+/** The debris-flow card body: likelihood, or why the model does not apply. Years past 2 are flagged as an extension. */
+function debrisHtml(r) {
+  const d = r.debris;
+  if (d.notApplicable === 'recovered') {
+    return `<p class="big">Model no longer applies</p><p class="sub">By year ${state.years}, plants have covered enough of the burned ground that the debris-flow model treats it as unburned.</p>`;
+  }
+  if (d.n === 0) return `<p class="big">Model does not apply here</p><p class="sub">No small drainages (0.2 to 8 km²) with burned ground. The model covers only small drainages.</p>`;
+  const when = state.years === 0 ? 'in the first rainy season' : `${state.years} year${state.years === 1 ? '' : 's'} after the fire`;
+  return `<p class="big">${probRange(d.pMax)}</p>
+    <p class="sub">highest chance of a debris flow in any of the ${d.n} small burned drainages, for a ${state.i15} mm/h burst of rain ${when}. ${rangeCount(d.n50)} of them have a 50% or higher chance.</p>
+    ${state.years > 0 ? `<p class="why">${d.extended ? `<span class="tag assume">rough extension</span> The model's data cover the first ${DEBRIS_YEARS_DATA} years. ` : ''}After the first season the burn severity is scaled down as plants return, so the same storm is less likely to trigger a debris flow.</p>` : ''}
+    <p class="why">Range driven by burn severity and storm intensity. Dots on the map show each drainage.</p>`;
+}
+
+/** A burn whose ground cover is back to its pre-fire value by this year: no extra sediment in the model. */
+function renderRecovered(r) {
+  const html = [];
+  html.push(card('area', 'Area burned', `<p class="big">${sig(r.areaKm2, 2)} km²</p><p class="sub">${state.burn.kind === 'drawn' ? 'Burnable land inside the watershed in your fire.' : 'Mapped by MTBS inside this watershed, low to high severity.'}</p>`));
+  html.push(card('recovery', 'Grown back', `
+    <p class="big">Back to before the fire</p>
+    <p class="sub">${state.years} years after the fire, the model's ground cover is back to what it was before, so erosion is back to ${range(r.erosionBefore, 't/ha/yr')} and the fire adds no extra sediment to the streams.</p>
+    <p class="why">${state.years > YEARS_MEASURED ? 'This is past the years when recovery was measured on burned plots, so it extends those curves. ' : ''}Sediment already in the channels can keep moving for years after the hillslopes heal. The model leaves that out.</p>
+    <div class="chart-slot" id="rec-chart"></div>`));
+  html.push(card('debris', 'Debris flows', debrisHtml(r), 'muted'));
+  $('#cards').innerHTML = html.join('');
+  drawRecovery(r);
+}
+
 function rangeCount([a, b]) {
   return a === b ? String(a) : `${Math.min(a, b)} to ${Math.max(a, b)}`;
 }
@@ -423,11 +452,14 @@ function drawRecovery(r) {
   const slot = $('#rec-chart');
   const w = Math.max(260, slot.clientWidth || 340);
   slot.append(Plot.plot({
-    width: w, height: 160, marginLeft: 46, marginBottom: 34,
+    width: w, height: 170, marginLeft: 46, marginBottom: 34,
     style: { fontSize: '12px', background: 'transparent' },
-    x: { label: 'Years since fire', ticks: [0, 2, 4, 6, 8, 10] },
+    x: { label: 'Years since fire', ticks: [0, 5, 10, 15, 20], domain: [0, YEARS_MAX] },
     y: { label: 'thousand t/yr', grid: true },
     marks: [
+      // past the years with measured plot recovery: the curves are extended
+      Plot.rectX([{ x1: YEARS_MEASURED, x2: YEARS_MAX }], { x1: 'x1', x2: 'x2', fill: '#1d232a', fillOpacity: 0.05 }),
+      Plot.text([{ x: (YEARS_MEASURED + YEARS_MAX) / 2 }], { x: 'x', frameAnchor: 'top', dy: 6, text: () => 'extended past the measured years', fill: '#6b7682', fontSize: 11 }),
       Plot.areaY(rows, { x: 'years', y1: 'lo', y2: 'hi', fill: '#b9410e', fillOpacity: 0.22 }),
       Plot.line(rows, { x: 'years', y: 'hi', stroke: '#b9410e' }),
       Plot.line(rows, { x: 'years', y: 'lo', stroke: '#b9410e', strokeDasharray: '3,2' }),
@@ -493,7 +525,7 @@ function renderMap(r) {
 function drawOfficial() {
   const b = state.burn, od = b && b.kind === 'fire' ? state.official[b.id] : null;
   const k = od ? od.intensities.indexOf(state.i15) : -1;
-  if (!(state.showOfficial && od && k >= 0 && state.years <= 2)) {
+  if (!(state.showOfficial && od && k >= 0 && state.years === 0)) {
     if (map.getLayer('usgs-debris')) map.removeLayer('usgs-debris');
     if (map.getSource('usgs-debris')) map.removeSource('usgs-debris');
     updateLegend();

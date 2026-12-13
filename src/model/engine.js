@@ -3,8 +3,12 @@
 import {
   CELL, PIX_HA, BURNABLE, C_BURNT_HIGH, cBaseTables, postFireC, sdrOf, IC_SCALE, IC_OFFSET, stormEI,
   DNBR, DNBR_UNBURNED_LOW, DEBRIS_MIN_KM2, DEBRIS_MAX_KM2, staley, SSC_PER_NTU, treatmentLevel, fishSev,
-  fishLevel, AVG_FACTOR, STORM_FACTOR,
+  fishLevel, AVG_FACTOR, STORM_FACTOR, cAfterFire, C_FULL_COVER, YEARS_MAX, DEBRIS_YEARS_DATA, DNBR_MID,
+  DNBR_BURNED_MIN, dnbrScale, x1Share,
 } from './core.js';
+
+// dNBR range of each severity class k: 0 MTBS unburned-to-low, 1 low, 2 moderate, 3 high
+const DNBR_K = [DNBR_UNBURNED_LOW, DNBR[1], DNBR[2], DNBR[3]];
 
 const DR = [-1, -1, 0, 1, 1, 1, 0, -1];
 const DC = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -111,27 +115,33 @@ export class Engine {
   setBurn(cls) {
     const { m, idx, nlcd, steep, ds, order, orderLen, acc, accKf } = this;
     const bIdx = [], bSev = [];
-    const ab = new Float32Array(m), ax1 = new Float32Array(m), alo = new Float32Array(m), ahi = new Float32Array(m);
+    // Upslope pixel counts by severity class (dNBR is constant within a class, so counts give the dNBR sums for
+    // any year) and of steep burnable moderate/high pixels (X1). Only drainages of 8 km² or less (under 8,900
+    // pixels) are read, so 16-bit counts are exact where they are used.
+    const cnt = [0, 1, 2, 3].map(() => new Uint16Array(m));
+    const st2 = new Uint16Array(m), st3 = new Uint16Array(m), ab = new Uint16Array(m), has = new Uint8Array(m);
+    const present = [0, 0, 0, 0];
     let any = false;
     for (let j = 0; j < m; j++) {
       const c = cls[idx[j]];
       if (!c) continue;
       any = true;
-      const sev = BURNABLE[nlcd[j]] ? c - 1 : 0;
-      const [dlo, dhi] = c === 1 ? DNBR_UNBURNED_LOW : DNBR[c - 1];
-      alo[j] = dlo; ahi[j] = dhi;
+      const k = c - 1, sev = BURNABLE[nlcd[j]] ? k : 0;
+      cnt[k][j] = 1; has[j] = 1; present[k] = 1;
       if (sev > 0) {
         bIdx.push(j); bSev.push(sev);
         ab[j] = 1;
-        if (sev >= 2 && steep[j]) ax1[j] = 1;
+        if (steep[j]) { if (sev === 2) st2[j] = 1; else if (sev === 3) st3[j] = 1; }
       }
     }
-    const burn = { bIdx: Int32Array.from(bIdx), bSev: Uint8Array.from(bSev), drainages: [] };
+    const burn = { bIdx: Int32Array.from(bIdx), bSev: Uint8Array.from(bSev), drainages: [], present };
     if (any) {
       for (let k = 0; k < orderLen; k++) {
         const j = order[k], t = ds[j];
-        if (t < 0 || (alo[j] === 0 && ahi[j] === 0 && ab[j] === 0)) continue;
-        ab[t] += ab[j]; ax1[t] += ax1[j]; alo[t] += alo[j]; ahi[t] += ahi[j];
+        if (t < 0 || !has[j]) continue;
+        has[t] = 1;
+        ab[t] += ab[j]; st2[t] += st2[j]; st3[t] += st3[j];
+        cnt[0][t] += cnt[0][j]; cnt[1][t] += cnt[1][j]; cnt[2][t] += cnt[2][j]; cnt[3][t] += cnt[3][j];
       }
       const pxKm2 = (CELL * CELL) / 1e6;
       const amin = DEBRIS_MIN_KM2 / pxKm2, amax = DEBRIS_MAX_KM2 / pxKm2;
@@ -140,7 +150,7 @@ export class Engine {
         const t = ds[j];
         if (t >= 0 && acc[t] <= amax) continue;
         const a = acc[j];
-        burn.drainages.push({ j, cell: idx[j], areaKm2: a * pxKm2, x1: ax1[j] / a, x2lo: alo[j] / a / 1000, x2hi: ahi[j] / a / 1000, x3: accKf[j] / a });
+        burn.drainages.push({ j, cell: idx[j], areaKm2: a * pxKm2, a, n: [cnt[0][j], cnt[1][j], cnt[2][j], cnt[3][j]], st: [0, 0, st2[j], st3[j]], x3: accKf[j] / a });
       }
     }
     this.burn = burn;
@@ -169,7 +179,7 @@ export class Engine {
       for (let lc = 0; lc < 256; lc++) {
         const cbl = cbLo[lc], cbh = cbHi[lc];
         if (!(cbl >= 0) || !(cbh >= 0)) continue;
-        const cpl = Math.max(cp[sv][0], cbl), cph = Math.max(cp[sv][1], cbh);
+        const cpl = cAfterFire(cp[sv][0], cbl, C_FULL_COVER[0]), cph = cAfterFire(cp[sv][1], cbh, C_FULL_COVER[1]);
         const cbm = Math.sqrt(Math.max(cbl, 1e-6) * Math.max(cbh, 1e-6));
         const den = Math.log(C_BURNT_HIGH / cbm);
         let f = den > 0 ? Math.log(cph / cbm) / den : 0;
@@ -257,7 +267,8 @@ export class Engine {
     // more fire sediment still joins (its own burned ground or a burned tributary). Below it the load is only diluted.
     let start = -1;
     for (let i = 0; i < nfl; i++) if (own[1][i] > 0 && (start < 0 || L[1][i] > L[1][start])) start = i;
-    if (start < 0) return { ...res, empty: true };
+    // no extra sediment from a real burn: ground cover is back to its pre-fire value (step 7)
+    if (start < 0) return { ...res, recovered: true, debris: this.debris(years, i15) };
     // a few NHDPlus side channels have no flow estimate (q = 0): start at the first reach below with one
     while (this.flQ[start] <= 0 && this.flDn[start] >= 0) start = this.flDn[start];
     let path = [];
@@ -299,25 +310,39 @@ export class Engine {
         res.loaded.push([i, (STORM_FACTOR * L[2][i]) / q, (STORM_FACTOR * L[3][i]) / q]);
       }
     }
-    // debris flow (0-2 years only)
-    if (years <= 2) {
-      const dr = b.drainages.map((d) => ({ cell: d.cell, areaKm2: d.areaKm2, pLo: staley(d.x1, d.x2lo, d.x3, i15), pHi: staley(d.x1, d.x2hi, d.x3, i15) }));
-      let pmL = 0, pmH = 0, n50L = 0, n50H = 0;
-      for (const d of dr) { pmL = Math.max(pmL, d.pLo); pmH = Math.max(pmH, d.pHi); if (d.pLo >= 0.5) n50L++; if (d.pHi >= 0.5) n50H++; }
-      res.debris = { n: dr.length, pMax: [pmL, pmH], n50: [n50L, n50H], drainages: dr };
-    } else {
-      res.debris = { n: b.drainages.length, notApplicable: 'years' };
-    }
+    res.debris = this.debris(years, i15);
     return res;
   }
 
-  /** Extra delivered sediment (t/yr) and mean after-fire erosion for years 0-10: the recovery curve. */
+  /**
+   * Debris-flow likelihood for every small burned drainage (MODEL.md step 4). After year 0 each class's dNBR is
+   * scaled down as ground cover returns (MODEL.md step 4, "Later years"; Assumption A9); years past DEBRIS_YEARS_DATA are an extension.
+   */
+  debris(years, i15) {
+    const b = this.burn;
+    const sc = [0, 1, 2, 3].map((k) => dnbrScale(k, years, this.forest));
+    const out = { n: b.drainages.length, extended: years > DEBRIS_YEARS_DATA };
+    if (!b.present.some((p, k) => p && DNBR_MID[k] * sc[k] >= DNBR_BURNED_MIN)) return { ...out, notApplicable: 'recovered' };
+    const lo = sc.map((v, k) => DNBR_K[k][0] * v), hi = sc.map((v, k) => DNBR_K[k][1] * v);
+    const x1on = sc.map((v, k) => (k >= 2 ? x1Share(DNBR_K[k], v) : 0));
+    const dr = b.drainages.map((d) => {
+      const x1 = (x1on[2] * d.st[2] + x1on[3] * d.st[3]) / d.a;
+      let sl = 0, sh = 0;
+      for (let k = 0; k < 4; k++) { sl += lo[k] * d.n[k]; sh += hi[k] * d.n[k]; }
+      return { cell: d.cell, areaKm2: d.areaKm2, pLo: staley(x1, sl / d.a / 1000, d.x3, i15), pHi: staley(x1, sh / d.a / 1000, d.x3, i15) };
+    });
+    let pmL = 0, pmH = 0, n50L = 0, n50H = 0;
+    for (const d of dr) { pmL = Math.max(pmL, d.pLo); pmH = Math.max(pmH, d.pHi); if (d.pLo >= 0.5) n50L++; if (d.pHi >= 0.5) n50H++; }
+    return { ...out, pMax: [pmL, pmH], n50: [n50L, n50H], drainages: dr };
+  }
+
+  /** Extra delivered sediment (t/yr) and mean after-fire erosion for years 0 to YEARS_MAX: the recovery curve. */
   recovery() {
     // depends only on the burn (not the storm), so callers can cache it per burn
     const b = this.burn;
     if (!b || b.bIdx.length === 0) return [];
     const out = [];
-    for (let y = 0; y <= 10; y++) {
+    for (let y = 0; y <= YEARS_MAX; y++) {
       const P = this._pixelSums(y, 0, false);
       out.push({ years: y, delivered: [P.dL, P.dH], erosionAfter: [P.sAl / P.nb, P.sAh / P.nb], erosionBefore: [P.sBl / P.nb, P.sBh / P.nb] });
     }
@@ -332,7 +357,7 @@ export class Engine {
     const v = new Float32Array(b.bIdx.length);
     for (let k = 0; k < b.bIdx.length; k++) {
       const j = b.bIdx[k], lc = this.nlcd[j], s = b.bSev[k];
-      const cpl = Math.max(cp[s][0], this.cbLo[lc]), cph = Math.max(cp[s][1], this.cbHi[lc]);
+      const cpl = cAfterFire(cp[s][0], this.cbLo[lc], C_FULL_COVER[0]), cph = cAfterFire(cp[s][1], this.cbHi[lc], C_FULL_COVER[1]);
       v[k] = this.rk[j] * Math.sqrt(cpl * cph);
     }
     return v;

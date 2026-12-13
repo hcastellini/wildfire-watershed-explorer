@@ -7,7 +7,7 @@ import * as Plot from '@observablehq/plot';
 import { chrome, getJSON, range, sig, pct, infoButton, levelRange, concRange, DATA } from './common.js';
 import { baseStyle, animateDash } from './map/style.js';
 import { DEBRIS_BINS } from './model/colors.js';
-import { TREAT_LEVELS, FISH_LEVELS, recurrence } from './model/core.js';
+import { TREAT_LEVELS, FISH_LEVELS, recurrence, YEARS_MEASURED } from './model/core.js';
 
 chrome('index.html');
 
@@ -20,6 +20,7 @@ const perim = { type: 'FeatureCollection', features: fires.features.filter((f) =
 const byI = new Map(network.features.map((f) => [f.properties.i, f]));
 const pt = (kind) => story.points.find((p) => p.name.startsWith(kind));
 const out = pt('burn'), town = pt('town');
+const recoveredYear = (story.recovery.find((r) => r.delivered[1] <= 0) || {}).years; // high end back to zero extra sediment
 const lvl = (a, names) => levelRange(a.map((x) => names.indexOf(x)), names);
 const km2 = (acres) => acres * 0.00404686;
 const rec = recurrence(meta.pfds, story.i15);
@@ -62,7 +63,8 @@ card('s-fish', `
 card('s-recovery', `
   <p class="kicker">The years after</p>
   <h2>Recovery</h2>
-  <p>Grass, shrubs and fallen needles cover the ground again, and erosion falls. In the model, the extra sediment reaching the streams three years after the fire is about ${Math.round((100 * story.recovery[3].delivered[1]) / story.recovery[0].delivered[1])}% of the first year's.</p>
+  <p>Grass, shrubs and fallen needles cover the ground again, and erosion falls. In the model, the extra sediment reaching the streams three years after the fire is about ${Math.round((100 * story.recovery[3].delivered[1]) / story.recovery[0].delivered[1])}% of the first year's.${recoveredYear ? ` By year ${recoveredYear} the ground cover is back to what it was before the fire.` : ''}</p>
+  <p>Burned plots were measured for up to about ${YEARS_MEASURED} years, so the later part of the curve extends those measurements.</p>
   <div class="figure-slot" id="rec-chart" aria-label="Chart of extra sediment reaching streams by years since fire"></div>
   <p class="source">Ground-cover recovery: Benavides-Solorio & MacDonald 2005. ${infoButton('recovery', 'recovery')}</p>`);
 
@@ -70,12 +72,15 @@ card('s-recovery', `
 // recovery chart
 {
   const rows = story.recovery.map((r) => ({ years: r.years, lo: r.delivered[0] / 1000, hi: r.delivered[1] / 1000 }));
+  const last = rows[rows.length - 1].years;
   const el = Plot.plot({
     width: 360, height: 170, marginLeft: 44, marginBottom: 34,
     style: { fontSize: '12px', background: 'transparent' },
-    x: { label: 'Years since fire', ticks: [0, 2, 4, 6, 8, 10] },
+    x: { label: 'Years since fire', ticks: [0, 5, 10, 15, 20], domain: [0, last] },
     y: { label: 'Extra sediment (thousand t/yr)', grid: true },
     marks: [
+      Plot.rectX([{ x1: YEARS_MEASURED, x2: last }], { x1: 'x1', x2: 'x2', fill: '#1d232a', fillOpacity: 0.05 }),
+      Plot.text([{ x: (YEARS_MEASURED + last) / 2 }], { x: 'x', frameAnchor: 'top', dy: 6, text: () => 'extended', fill: '#6b7682', fontSize: 11 }),
       Plot.areaY(rows, { x: 'years', y1: 'lo', y2: 'hi', fill: '#b9410e', fillOpacity: 0.25 }),
       Plot.line(rows, { x: 'years', y: 'hi', stroke: '#b9410e' }),
       Plot.line(rows, { x: 'years', y: 'lo', stroke: '#b9410e', strokeDasharray: '3,2' }),

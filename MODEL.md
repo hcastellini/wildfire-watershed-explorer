@@ -18,7 +18,7 @@ Status labels used below:
 1 Burn  ->  2 Hillslope erosion (RUSLE)  ->  3 Sediment to stream and downstream (InVEST SDR + NHDPlus flow)
                                            ->  4 First-storm debris-flow likelihood (Staley et al. 2017, small basins only)
 3 -> 5 Water supply: treatment difficulty      3 -> 6 Fish stress (Newcombe & Jensen 1996)
-7 Recovery: years-since-fire slider changes step 2 (and so 3 to 6)
+7 Recovery: years-since-fire slider (0 to 20) changes step 2 (and so 3 to 6) and the burn severity in step 4
 Checks: burned-plot erosion (2b), USGS post-fire sediment samples (3c), official USGS debris-flow assessments (4b),
         downstream turbidity after High Park and Holiday Farm (Part 2 and 2b). Concentrations past 100,000 mg/L are not shown (3d).
 ```
@@ -231,7 +231,18 @@ P = eˣ / (1 + eˣ)
 - X3 = average soil KF-factor of the upslope area (USGS uses STATSGO KF; the app uses gNATSGO/SSURGO kffact).
 - R = peak 15-minute rainfall accumulation (mm) = peak 15-minute intensity (mm/h) × 0.25 h.
 
-**Where it applies.** The model's database covered drainage areas of 0.2 to 8 km² within two years of fire (Staley et al. 2016). The app computes P only at stream pixels whose upslope area is 0.2 to 8 km² and whose upslope area includes burned ground, and only for 0 to 2 years since fire. Everywhere else the card says "model does not apply here".
+**Where it applies.** The model's database covered drainage areas of 0.2 to 8 km² within two years of fire (Staley et al. 2016). The app computes P only at stream pixels whose upslope area is 0.2 to 8 km² and whose upslope area includes burned ground. Everywhere else the card says "model does not apply here".
+
+**Later years (Assumption A9; changed December 13, 2026, was "0 to 2 years only").** Graber et al. (2026, Geosphere, doi:10.1130/GES02936.1) extend M1 to later years by recomputing it with normalized burn ratio remeasured from new satellite images as the burned area recovers. The app has no later images, so it stands in for them with the ground-cover curves of step 7. Each severity class's dNBR range (and so X2) is multiplied by the share of that class's first-season bare soil that is still bare:
+
+```
+scale(class, t) = bare(class, t) / bare(class, first season)      (MTBS unburned-to-low uses the low curve)
+X2(t) = upslope mean of scale × dNBR
+X1(t) counts a moderate or high pixel by the share of its class's scaled dNBR range still at 270 or more
+      (the moderate threshold): all of it in the first season, falling smoothly as plants return
+```
+
+When every class present has its scaled midpoint below 100 (the unburned range of Key & Benson 2006), the card says the model no longer applies. Years 1 and 2 are inside the model's data range but with a recovery-scaled severity, as in Graber et al.; years past 2 are labeled a rough extension. For scale, Hoch et al. (2021, JGR Earth Surface, doi:10.1029/2021JF006374) found that three years after a fire a 10- to 25-year storm was needed to trigger debris flows. The official USGS comparison is shown only for year 0.
 
 **Storm choices** (peak 15-minute intensity): 12, 24, 36, 48 and 72 mm/h. Where NOAA Atlas 14 covers the watershed (Colorado, New Mexico), the app gives the approximate recurrence interval for that intensity at the watershed center from the PFDS partial-duration table (Assumption A5: one location per watershed). Atlas 14 does not cover Oregon. For scale: the 1-year 15-minute intensity is about 39 mm/h at the Poudre watershed center and 59 mm/h at the Gallinas, so the smaller choices are frequent storms there.
 
@@ -329,7 +340,17 @@ high (moist):  bare = 58 − 29 ln t     (fit by this project to Robichaud et al
 moderate, low (moist): the dry curves scaled by the ratio moist-high / dry-high at the same t (Assumption A6)
 ```
 
-Ground cover = 100 − bare soil (rock is counted with cover; a simplification). C after fire then follows the Table 10 interpolation in step 2. For comparison, the slow end of the range: at the Hayman Fire (dry ponderosa pine, Colorado) ground cover on untreated plots reached about 60% by the end of the third year and 70% by year seven (Robichaud et al. 2013).
+Ground cover = 100 − bare soil (rock is counted with cover; a simplification). C after fire then follows the Table 10 interpolation in step 2.
+
+**Return to the pre-fire value (Assumption A8; changed December 13, 2026).** Table 10 describes disturbed ground with no forest floor, so even at full cover (95%) it gives C = 0.003 to 0.011, above undisturbed forest (Table 11: 0.0001 to 0.001). Taking the larger of the two, as the app did before, left burned forest above its pre-fire erosion forever. Now, for land whose pre-fire C is below the full-cover value:
+
+```
+C_after = C_before + max(C_table10(cover) − C_table10(95% cover), 0)
+```
+
+so C returns exactly to C_before once the ground is covered again. Land whose pre-fire C is higher (shrub, grass) keeps max(C_table10, C_before). The change lowers year-0 results by about 1% and year-1 results by under 3% (High Park story numbers); it matters mostly in later years. The calibrated chain of step 2b keeps its documented rule, max(C_before, s × C_after).
+
+**Years past the measurements.** The slider runs from 0 to 20 years. The longest plot records ran about 7 years (Hayman Fire), so later years extend the curves; the app shades that part of the charts and says so on the slider. With these curves, dry-forest high-severity ground reaches 95% cover in about 14 years, moderate in about 18 years and low in about 7; moist-forest high severity in about 6. The dry moderate curve is the weakest fit (R² = 0.33) and falls slowly, which is why moderate patches there take longer than high ones. For comparison, the slow end of the range: at the Hayman Fire (dry ponderosa pine, Colorado) ground cover on untreated plots reached about 60% by the end of the third year and 70% by year seven (Robichaud et al. 2013).
 
 Sediment yields on untreated high-severity plots across four western fires were 0.3 to 7.5 t/ha in the first year, 0.03 to 0.6 in the second, and 0 to 0.4 in the third and fourth (Robichaud et al. 2013). The app's recovery curve should fall at a similar pace (checked in Part 4).
 
@@ -353,6 +374,8 @@ Sediment yields on untreated high-severity plots across four western fires were 
 | A4 | Storm sediment mixes into one day of mean annual flow; fish exposure 24 h | Simple, consistent dilution volume | Real pulses last hours (higher peaks) and storm runoff adds water (lower concentrations) |
 | A5 | One NOAA Atlas 14 location per watershed for recurrence intervals | Intensities vary little across one showcase watershed compared with other uncertainties | Recurrence label approximate |
 | A6 | Moist-forest recovery curve fitted to two fires' plot data; moderate and low curves scaled | Only high-severity plot data found for moist forests | Recovery speed in Oregon could be faster or slower |
+| A8 | Forest C after fire = C before + Table 10's excess over full cover | Table 10 has no forest floor, so it never returns to undisturbed forest values | Erosion in later years slightly over- or underestimated; first-year results change by about 1% |
+| A9 | Debris flows after the first season: dNBR scaled by the share of bare soil still bare | Graber et al. 2026 use remeasured satellite severity; the app has no later images | Likelihood in later years could be off either way; recovery varies with weather |
 
 ---
 
