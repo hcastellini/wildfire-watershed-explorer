@@ -46,6 +46,8 @@ Built outside the research repo. The research repo (`~/Desktop/Wildfire Project`
   - GitHub skills reviewed in full and not installed (reasons in the summary to the author). Research-repo CLAUDE.md roadmap updated (website first, paper later), not committed.
   - `npm run build` clean, `npm test` 23/23, research numbers rechecked (0 mismatches), no banned numbers in dist, browser run of sandbox, story and About.
 
+- 2026-12-12: Hosting. This folder is now a git repo (branch `main`, identity copied from the research repo, GitHub no-reply email). `.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every push to `main` and publishes `dist/` to GitHub Pages (planned URL https://hcastellini.github.io/wildfire-watershed-explorer/). `raw/`, `work/`, `dist/`, `node_modules/`, `sources/` and `.claude/` are ignored. A clean checkout was built and tested, and served from a subfolder like Pages, before the first commit.
+
 ## Open questions / uncertain items
 - Calibration decided by the pre-registered test: standard RUSLE kept (MODEL.md 2b). Open: a dry-only calibration would pass High Park if censored plots are dropped, but that needs a new pre-registered check on a fire not used so far.
 - Writer et al. 2014 PDF: the author said it would go in `sources/`; the folder did not exist at the end of Part 6, so the Fort Collins 100 NTU intake trigger is still the preliminary presentation value.
