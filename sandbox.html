@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbfaf7" />
   <title>Draw a fire · What happens downstream when a watershed burns?</title>
   <meta name="description" content="Draw a fire on a real watershed and see estimated erosion, river sediment, water-treatment difficulty, fish stress and recovery, as ranges from published methods." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z' fill='%23b9410e'/></svg>" />
@@ -17,8 +18,9 @@
           <select id="ws"></select>
         </div>
         <p class="hint" id="ws-note"></p>
+        <button class="btn btn-small" id="btn-pick-start">Pick any stream in the western US</button>
         <div class="pick-box" id="pick-box" hidden>
-          <p class="hint">Click or tap a stream on the map. The app outlines the land that drains to that spot and downloads its elevation, land cover, soils and streams from public services. That takes about 20 seconds to a minute. Watersheds of 5 to 1,500 km² in the 11 western states.</p>
+          <p class="hint" id="pick-hint">Click or tap a stream on the map. The app outlines the land that drains to that spot and downloads its elevation, land cover, soils and streams from public services, which takes about 10 to 30 seconds. It works for watersheds of 5 to 1,500 km² in the 11 western states.</p>
           <button class="btn btn-small" id="btn-pick" hidden>Pick another spot</button>
         </div>
       </section>
@@ -78,6 +80,10 @@
 
     <div class="sandbox-map">
       <div id="map" role="region" aria-label="Map of the watershed. Use arrow keys to move the map when it has focus."></div>
+      <div class="map-banner" id="map-banner" hidden>
+        <p id="map-banner-text"></p>
+        <button class="btn btn-small" id="btn-locate" hidden>Zoom to my location</button>
+      </div>
       <button class="btn btn-small layers-btn" id="btn-layers" aria-expanded="false" aria-controls="layers">Layers</button>
       <div class="layers-panel" id="layers" hidden></div>
       <div class="map-legend" id="map-legend" hidden></div>

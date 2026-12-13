@@ -193,7 +193,9 @@ async function loadWatershed(ws) {
   await loadOutside(ws).catch(() => { state.official = {}; });
   const props = net.features.map((f) => f.properties).sort((a, b) => a.i - b.i);
   state.byI = new Map(net.features.map((f) => [f.properties.i, f]));
-  map.fitBounds([[meta.bounds[0], meta.bounds[1]], [meta.bounds[2], meta.bounds[3]]], { padding: 30, duration: 800 });
+  // the outlet sits on the basin's edge: leave room for its label beside the zoom buttons
+  map.fitBounds([[meta.bounds[0], meta.bounds[1]], [meta.bounds[2], meta.bounds[3]]], { padding: { top: 40, bottom: 50, left: 40, right: 110 }, duration: 800 });
+  $('#pick-hint').hidden = true;
   setVectorLayers();
   $('#ws-note').innerHTML = `${escapeHtml(meta.area_km2.toLocaleString())} km² above USGS gauge ${meta.outlet.site}. ${escapeHtml(meta.town.note)} Past fires: ${meta.fires.map((f) => `${escapeHtml(f.name)} (${f.year})`).join(', ')}.`;
   $('#real-fire').innerHTML = `<option value="">Choose a fire…</option>` + meta.fires.map((f) => `<option value="${f.id}">${escapeHtml(f.name)}, ${f.year} (MTBS)</option>`).join('');
@@ -694,11 +696,34 @@ async function switchWatershed(ws, at) {
   state.picking = false;
   map.getCanvas().style.cursor = '';
   $('#pick-box').hidden = ws !== 'custom';
+  $('#btn-pick-start').hidden = ws === 'custom';
+  banner(null);
   if (ws === 'custom') await enterPick(at);
   else await _load(ws);
 }
 
 // ---------------------------------------------------------------- any watershed in the western US
+const coarse = matchMedia('(pointer: coarse)').matches;
+/** The note over the map while picking a spot (null hides it). */
+function banner(text, { busy = false, locate = false } = {}) {
+  $('#map-banner').hidden = !text;
+  if (!text) return;
+  $('#map-banner-text').innerHTML = busy ? `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(text)}` : escapeHtml(text);
+  $('#btn-locate').hidden = !(locate && 'geolocation' in navigator);
+}
+const pickPrompt = () => banner(`${coarse ? 'Tap' : 'Click'} a stream to choose your watershed.`, { locate: true });
+
+// Moves the map only: the position stays in the browser until a spot is picked.
+$('#btn-locate').addEventListener('click', () => {
+  $('#btn-locate').disabled = true;
+  navigator.geolocation.getCurrentPosition(
+    (p) => { $('#btn-locate').disabled = false; map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 11, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 }); banner(`Now ${coarse ? 'tap' : 'click'} a stream near you.`, { locate: false }); },
+    () => { $('#btn-locate').disabled = false; banner('Could not get your location. Move the map to your area instead.', { locate: false }); },
+    { timeout: 15000, maximumAge: 600000 },
+  );
+});
+$('#btn-pick-start').addEventListener('click', () => { wsSel.value = 'custom'; switchWatershed('custom'); });
+
 function clearWatershedLayers() {
   const empty = { type: 'FeatureCollection', features: [] };
   for (const id of ['basin', 'streams']) if (map.getSource(id)) map.getSource(id).setData(empty);
@@ -713,11 +738,13 @@ async function enterPick(at) {
   clearWatershedLayers();
   $('#ws-note').textContent = '';
   $('#btn-pick').hidden = true;
+  $('#pick-hint').hidden = false;
   $('#real-fire').innerHTML = '<option value="">Pick a spot first</option>';
   if (at) return buildAt(at[0], at[1]);
   state.picking = true;
   map.getCanvas().style.cursor = 'crosshair';
   status('Click or tap a stream on the map to choose your watershed.');
+  pickPrompt();
   map.fitBounds([[-124.8, 31.3], [-102, 49]], { padding: 20, duration: 800 });
   history.replaceState(null, '', '#ws=custom');
 }
@@ -736,27 +763,32 @@ async function buildAt(lon, lat) {
   el.className = 'pick-marker';
   state.pickMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
   status('Finding the nearest stream…', true);
+  banner('Finding the nearest stream…', { busy: true });
   let r;
   try {
-    r = await call({ type: 'buildCustom', lon, lat, base: DATA, mixed: MIXED }, (msg) => { if (token === state.buildToken) status(msg, true); });
+    r = await call({ type: 'buildCustom', lon, lat, base: DATA, mixed: MIXED }, (msg) => { if (token === state.buildToken) { status(msg, true); banner(msg, { busy: true }); } });
   } catch (err) {
     console.error(err);
     if (token !== state.buildToken) return;
-    status('Downloading the data for that spot did not work (one of the public data services may be busy). Try again in a minute, or pick another spot.');
+    const msg = 'Downloading the data for that spot did not work (one of the public data services may be busy). Try again in a minute, or pick another spot.';
+    status(msg); banner(msg, { locate: true });
     state.picking = true; map.getCanvas().style.cursor = 'crosshair';
     return;
   }
   if (token !== state.buildToken) return;
   state.pickMarker.remove(); state.pickMarker = null;
   if (r.placeError) {
-    status(r.placeError);
+    status(r.placeError); banner(r.placeError, { locate: true });
     state.picking = true; map.getCanvas().style.cursor = 'crosshair';
     return;
   }
+  banner(null);
   const { meta } = r;
   Object.assign(state, { ws: 'custom', meta, network: r.network, basin: r.basin, fires: r.fires, official: {} });
   state.byI = new Map(r.network.features.map((f) => [f.properties.i, f]));
-  map.fitBounds([[meta.bounds[0], meta.bounds[1]], [meta.bounds[2], meta.bounds[3]]], { padding: 30, duration: 800 });
+  // the outlet sits on the basin's edge: leave room for its label beside the zoom buttons
+  map.fitBounds([[meta.bounds[0], meta.bounds[1]], [meta.bounds[2], meta.bounds[3]]], { padding: { top: 40, bottom: 50, left: 40, right: 110 }, duration: 800 });
+  $('#pick-hint').hidden = true;
   setVectorLayers();
   const c = meta.checks, fires = meta.fires;
   $('#ws-note').innerHTML = `${escapeHtml(meta.area_km2.toLocaleString('en-US'))} km² drain to your point. Ecoregion: ${escapeHtml(meta.ecoregion.name || '')}, so the app uses the ${meta.forest} forest settings ${infoButton('anywhere', 'how a picked watershed is built')}. `

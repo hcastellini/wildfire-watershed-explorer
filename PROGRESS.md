@@ -49,10 +49,20 @@ Built outside the research repo. The research repo (`~/Desktop/Wildfire Project`
 - 2026-12-12: Hosting. This folder is now a git repo (branch `main`, identity copied from the research repo, GitHub no-reply email). `.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every push to `main` and publishes `dist/` to GitHub Pages (planned URL https://hcastellini.github.io/wildfire-watershed-explorer/). `raw/`, `work/`, `dist/`, `node_modules/`, `sources/` and `.claude/` are ignored. A clean checkout was built and tested, and served from a subfolder like Pages, before the first commit.
   - Live since 2026-12-13 at https://hcastellini.github.io/wildfire-watershed-explorer/ (repo hcastellini/wildfire-watershed-explorer). The saved GitHub login on this Mac lacks the `workflow` scope, so `pages.yml` was added through the GitHub website; edit it there too (other pushes work). `http.postBuffer` is raised in this repo's git config because old git failed on the first large push. Pages caches files for 10 minutes, so a reload may show the old version briefly.
 
+- 2026-12-13: Author's improvement round.
+  - Story: the map now frames each step the same way when you scroll back up (`scripts/e2e/story-scroll.mjs` checks it both ways at phone and desktop sizes).
+  - Research section trimmed to one link to the research repo (About page and the end of the story); the research numbers, `research.json` and the preprint link are gone from the site. The "Built with" credit line was removed.
+  - Years slider runs to 20 (Assumptions A8 and A9, MODEL.md steps 4 and 7). Recovery was measured for about 7 years; later years are shaded as extended. Debris-flow likelihood after the first season follows Graber et al. 2026.
+  - Pick any stream in the 11 western states (5 to 1,500 km²): the browser downloads the data and builds the watershed itself (`src/model/anywhere.js`, `sources.js`, `build.js`; MODEL.md "Any watershed in the western US"; Assumption A7 for forest type). Lookups for erosivity and ecoregions from `pipeline/05_west_lookups.py`. Checked against the Gallinas and Little North Santiam showcase watersheds (within a few percent) and in the production build. `scripts/e2e/anywhere.mjs` runs one build.
+  - Phones and Macs: map banner for picking a spot, optional "Zoom to my location" (moves the map only), 44 px touch targets on touch screens, press feedback on buttons, `theme-color` for Safari.
+  - `npm test` 31/31, build clean.
+
 ## Open questions / uncertain items
 - Calibration decided by the pre-registered test: standard RUSLE kept (MODEL.md 2b). Open: a dry-only calibration would pass High Park if censored plots are dropped, but that needs a new pre-registered check on a fire not used so far.
 - Writer et al. 2014 PDF: the author said it would go in `sources/`; the folder did not exist at the end of Part 6, so the Fort Collins 100 NTU intake trigger is still the preliminary presentation value.
-- Preprint link (ESSOAr v1, `PREPRINT_URL` in `src/common.js`) was added 2026-12-12 at the author's request. v1 has the old in-sample numbers, so the site says "additions coming soon". Point it to the corrected version when one is posted. Contact is the author's LinkedIn (About page).
+- The preprint link was removed with the research section on 2026-12-13 (the site links to the research repo instead). Contact is the author's LinkedIn (About page).
+- Picked watersheds: MRLC sends big-endian TIFFs that geotiff.js 3.0.5 misreads, so `readTiff8` in `sources.js` parses them. If the MRLC, NLDI, Soil Data Access or MTBS services change, picking a spot is what breaks; the showcase watersheds keep working.
+- Headless WebKit (Safari's engine) hangs in Playwright on this Mac, so browser checks run in Chrome only. Worth a manual look in Safari.
 - The three USGS network gauges used in MODEL.md 3c are also the planned independent test basins for the research classifier. Do not tune the classifier on them.
 - No western Cascades burned-plot data were found; moist-forest recovery after year 1 runs much too slow against the plots (MODEL.md 2b).
 - pfdf source is behind a code.usgs.gov browser check; equations taken from Staley et al. 2016 OFR instead.
