@@ -50,7 +50,7 @@ for fid, (ws, z, item) in FIRES.items():
     inside[inside] = w.dom[row[inside], col[inside]] > 0
     sel = g[inside & (g.UpArea_km2 >= AMIN) & (g.UpArea_km2 <= AMAX)].copy()
     ll = sel.to_crs(4326)
-    basins = [[round(p.x, 5), round(p.y, 5), round(float(a), 3)] + [round(float(v), 3) for v in vals]
+    basins = [[round(p.x, 5), round(p.y, 5), round(float(a), 3)] + [round(float(v), 4) for v in vals]
               for p, a, vals in zip(ll.geometry, sel.UpArea_km2, sel[pcols].to_numpy())]
 
     # the app's own estimate for the same real fire (MTBS severity) at the rain rates both cover

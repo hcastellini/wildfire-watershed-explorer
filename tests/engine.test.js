@@ -151,5 +151,10 @@ for (const [fid, o] of Object.entries(official)) {
     const f = JSON.parse(readFileSync(new URL(o.file, DATA)));
     assert.equal(f.basins.length, o.n, 'basin count');
     assert.ok(f.basins.every((b) => b.length === 3 + f.intensities.length && b.slice(3).every((p) => p >= 0 && p <= 1)), 'basin rows');
+    // the debris card counts USGS drainages from the basin rows: that count must match the USGS figures
+    for (const c of o.comparison) {
+      const k = f.intensities.indexOf(c.i15);
+      assert.equal(f.basins.filter((x) => x[3 + k] >= 0.5).length, c.official_n50, `${c.i15} mm/h USGS count from basin rows`);
+    }
   });
 }
