@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Educational site: what happens downstream when a watershed burns?",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/postbuild.mjs",

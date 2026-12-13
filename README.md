@@ -32,4 +32,8 @@ The prepared data in `public/data/` is committed, so the site builds without the
 
 The About page summarizes my study of wildfire and turbidity at USGS sensor gauges. Those numbers are preliminary results from a re-analysis in progress, read by `pipeline/research_numbers.py` from the analysis output, never typed by hand. Preprint: https://essopenarchive.org/doi/full/10.22541/essoar.15009901/v1 (additions coming soon). Code and data archive: https://doi.org/10.5281/zenodo.21743615
 
-Built with help from Claude Code. Third-party software licenses are written to `dist/third-party-licenses.txt` at build time.
+## License
+
+The code and the text written for this site are under the MIT License (see [LICENSE](LICENSE)). The data come from public sources, mostly U.S. government data in the public domain, and keep their own terms. They are listed with their sources on the site's Credits page and in [MODEL.md](MODEL.md). Third-party software licenses are written to `dist/third-party-licenses.txt` at build time.
+
+Built with help from Claude Code.
