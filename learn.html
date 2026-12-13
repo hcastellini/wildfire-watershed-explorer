@@ -32,11 +32,11 @@
 
     <h2 id="dilution">Why big rivers dilute the signal</h2>
     <p>Imagine pouring a cup of mud into a bucket, then into a bathtub, then into a swimming pool. The amount of mud is the same, but the water gets less cloudy as the volume grows. Rivers work the same way. Right below a burn, a small creek can run thick with mud. Each tributary that joins brings water from unburned land, and the extra sediment is spread through more and more water.</p>
-    <p>That is why the sandbox reports the change at three places: just below the burn, at the next USGS gauge and at a town downstream. It may also be part of why the author's study did not detect a general change in typical turbidity at large-river sensor gauges after fire (see <a href="about.html">About the research</a>). Big rivers also store sediment on bars and floodplains and release it over years, which can smear out the signal.</p>
+    <p>That is why the sandbox reports the change at three places: just below the burn, at the next USGS gauge and at a town downstream. Big rivers also store sediment on bars and floodplains and release it over years, which can smear out the signal.</p>
 
     <h2 id="testing">How scientists test models on data they haven't seen</h2>
     <p>A model can look great on the data used to build it and still fail on new data. It may have learned the quirks of those particular days instead of the real pattern. The fix is to hold some data back: fit the model on one part, then judge it only on the part it never saw. Doing this in turns, so every part is held out once, is called cross-validation.</p>
-    <p id="lesson-text">This mattered in the author's own study.</p>
+    <p>This app used it when testing whether to calibrate RUSLE to burned-plot measurements: each fire's plots were held out in turn, and the calibrated model was judged only on the fire it had not seen. See "Checks against measurements" in the Methods below.</p>
     <p>The models in this app have not been tested this way on the showcase watersheds. Where published measurements exist, the Methods section compares them with the app's numbers, and they do not always agree.</p>
 
     <h2 id="methods">Methods</h2>

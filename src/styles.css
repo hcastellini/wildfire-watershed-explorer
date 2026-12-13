@@ -249,11 +249,10 @@ dialog.info .dlg-body h3 { font-size: 14px; text-transform: uppercase; letter-sp
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* "beyond what this model can estimate", the USGS-rings checkbox and the closing research links */
+/* "beyond what this model can estimate" and the USGS-rings checkbox */
 .beyond { font-style: italic; color: var(--ink-2); }
 .big .beyond { font-size: 0.75em; }
 label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); margin-top: 6px; cursor: pointer; }
 label.check input { width: 16px; height: 16px; margin: 0; }
-.research-links { margin: 14px 4px 4px; color: var(--ink-3); }
 dialog.info table.points { width: 100%; font-size: 13px; margin: 6px 0; }
 dialog.info table.points td, dialog.info table.points th { vertical-align: top; }

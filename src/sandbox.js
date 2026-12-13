@@ -5,7 +5,7 @@ import { TerraDraw, TerraDrawPolygonMode, TerraDrawCircleMode } from 'terra-draw
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import turfArea from '@turf/area';
 import * as Plot from '@observablehq/plot';
-import { chrome, getJSON, range, sig, pct, infoButton, levelRange, escapeHtml, concRange, beyondLevel, BEYOND_MGL, researchLinks, DATA } from './common.js';
+import { chrome, getJSON, range, sig, pct, infoButton, levelRange, escapeHtml, concRange, beyondLevel, BEYOND_MGL, DATA } from './common.js';
 import { baseStyle, setBasemap, animateDash, BASEMAPS } from './map/style.js';
 import { startWorker } from './model/client.js';
 import { STORMS, recurrence, TREAT_LEVELS, FISH_LEVELS, MEASURED, FISH_HOURS } from './model/core.js';
@@ -409,7 +409,6 @@ function renderCards(r) {
     <p class="why">Fine sediment settling into spawning gravel, often the bigger harm, is not included.</p>`));
   // recovery
   html.push(card('recovery', 'Recovery', `<p class="sub">Extra sediment reaching streams, thousand tonnes per year (band: low to high). The dot marks the year on the slider.</p><div class="chart-slot" id="rec-chart"></div>`));
-  html.push(`<p class="note research-links">${researchLinks()}</p>`);
   $('#cards').innerHTML = html.join('');
   drawRecovery(r);
 }

@@ -22,6 +22,7 @@
     "terra-draw-maplibre-gl-adapter": "^1.5.0"
   },
   "devDependencies": {
+    "playwright": "^1.66.0",
     "vite": "^8.4.2"
   }
 }

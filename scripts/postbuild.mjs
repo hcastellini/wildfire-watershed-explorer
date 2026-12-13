@@ -1,8 +1,9 @@
+import { fileURLToPath } from 'node:url';
 // After `vite build`: copy MODEL.md into dist/ and write third-party-licenses.txt for every bundled package.
 import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url)); // decoded, so paths with spaces work
 copyFileSync(join(root, 'MODEL.md'), join(root, 'dist', 'MODEL.md'));
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));

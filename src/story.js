@@ -1,11 +1,10 @@
 // Opening story: the High Park Fire (2012) and the Cache la Poudre River, Colorado.
-// Model numbers come from data/story.json (pipeline/export_fixtures.py, the same model as the sandbox);
-// research numbers from data/research.json.
+// Model numbers come from data/story.json (pipeline/export_fixtures.py, the same model as the sandbox).
 import './styles.css';
 import maplibregl from './map/maplibre.js';
 import scrollama from 'scrollama';
 import * as Plot from '@observablehq/plot';
-import { chrome, getJSON, range, sig, pct, infoButton, levelRange, concRange, researchLinks, DATA } from './common.js';
+import { chrome, getJSON, range, sig, pct, infoButton, levelRange, concRange, DATA } from './common.js';
 import { baseStyle, animateDash } from './map/style.js';
 import { DEBRIS_BINS } from './model/colors.js';
 import { TREAT_LEVELS, FISH_LEVELS, recurrence } from './model/core.js';
@@ -90,6 +89,7 @@ const map = new maplibregl.Map({
   container: 'story-map', style: baseStyle('relief'), bounds: meta.bounds, fitBoundsOptions: { padding: 40 },
   interactive: false, attributionControl: { compact: true },
 });
+if (import.meta.env.DEV) window.__map = map; // browser checks in scripts/e2e read the camera
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isNarrow = () => window.innerWidth < 720;
 const pad = () => (isNarrow() ? { top: 40, bottom: window.innerHeight * 0.45, left: 20, right: 20 } : { top: 60, bottom: 60, left: Math.min(520, window.innerWidth * 0.45), right: 60 });
@@ -151,17 +151,21 @@ const STEPS = {
   fire: () => { show({ sev: 0.9 }); fit(fireBox); },
   storm: () => { show({ sev: 0.55, debris: true }); fit(fireBox); },
   downstream: () => { show({ sev: 0.35, flow: true }); fit(routeBox()); },
-  plant: () => { show({ sev: 0.2, flow: true }); map.flyTo({ center: meta.town.lonlat, zoom: 10.5, padding: pad(), duration: reduceMotion ? 0 : 2000 }); },
+  plant: () => { show({ sev: 0.2, flow: true }); map.flyTo({ center: meta.town.lonlat, zoom: 10.5, duration: reduceMotion ? 0 : 2000 }); },
   fish: () => { show({ sev: 0.3, flow: true }); fit(fireBox); },
   recovery: () => { show({ sev: 0.12 }); fit(fireBox); },
 };
-function fit(b) { map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad(), duration: reduceMotion ? 0 : 1800 }); }
+// The card side of the screen is kept clear with the map's own padding, set once and on resize. Passing padding to
+// flyTo would store it on the map, and fitBounds adds its padding to the stored one, so steps revisited after the
+// Fort Collins step were framed differently (on phones the doubled padding left no room and the map did not move).
+function fit(b) { map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { duration: reduceMotion ? 0 : 1800 }); }
 
 function setupScroll() {
   const sc = scrollama();
-  sc.setup({ step: '.step', offset: 0.6 }).onStepEnter(({ element }) => STEPS[element.dataset.step]());
-  window.addEventListener('resize', () => sc.resize());
+  let current = 'fire';
+  sc.setup({ step: '.step', offset: 0.6 }).onStepEnter(({ element }) => { current = element.dataset.step; STEPS[current](); });
+  window.addEventListener('resize', () => { sc.resize(); map.setPadding(pad()); STEPS[current](); });
+  map.setPadding(pad());
   STEPS.fire();
 }
 
-document.getElementById('research-links').innerHTML = researchLinks();

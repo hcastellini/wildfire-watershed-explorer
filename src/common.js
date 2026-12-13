@@ -10,7 +10,7 @@ const PAGES = [
   ['index.html', 'Story'],
   ['sandbox.html', 'Draw a fire'],
   ['learn.html', 'Learn'],
-  ['about.html', 'About the research'],
+  ['about.html', 'About'],
   ['credits.html', 'Credits'],
 ];
 
@@ -83,14 +83,6 @@ export function concRange(pair, unit = '', ssc = pair, mark = false) {
   return range(pair, unit);
 }
 
-// Links shown on the About page and at the end of the story and sandbox. null: shown as "coming soon".
-export const PREPRINT_URL = 'https://essopenarchive.org/doi/full/10.22541/essoar.15009901/v1'; // v1 predates the corrected numbers, so pages add "additions coming soon"
-export const CONTACT_URL = 'https://www.linkedin.com/in/hugo-castellini/'; // also written into about.html
-/** Closing line at the end of the story and the sandbox: link to the research and the preprint. */
-export function researchLinks() {
-  const pre = PREPRINT_URL ? `<a href="${PREPRINT_URL}" rel="noopener">Preprint</a> (additions coming soon)` : 'Preprint coming soon';
-  return `<a href="about.html">More on this research</a> · ${pre}`;
-}
 
 export function levelRange(levels, names) {
   const [a, b] = [Math.min(...levels), Math.max(...levels)];

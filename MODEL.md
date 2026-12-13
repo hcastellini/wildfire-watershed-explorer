@@ -21,7 +21,6 @@ Status labels used below:
 7 Recovery: years-since-fire slider changes step 2 (and so 3 to 6)
 Checks: burned-plot erosion (2b), USGS post-fire sediment samples (3c), official USGS debris-flow assessments (4b),
         downstream turbidity after High Park and Holiday Farm (Part 2 and 2b). Concentrations past 100,000 mg/L are not shown (3d).
-8 Research context on the About page (Castellini, preliminary results from a re-analysis in progress)
 ```
 
 Units: erosion in tonnes per hectare per year (t/ha/yr; 1 t/ha = 1 Mg/ha = 0.1 kg/m²). Sediment loads in tonnes. Concentrations in milligrams per liter (mg/L). Turbidity in NTU/FNU (treated as equivalent here).
@@ -338,22 +337,9 @@ Sediment yields on untreated high-severity plots across four western fires were 
 
 ---
 
-## Step 8. Research context (About page)
+## Step 8. Research context (removed)
 
-**Change, December 12, 2026.** The reality-check card in the sandbox and the reality step in the story were removed at the author's request (the footer already says the estimates are educational). The research numbers now appear only on the About page, labeled "preliminary results from a re-analysis in progress", with "More on this research" and preprint links at the end of the story and the sandbox.
-
-**Plain words.** Steps 1 to 7 are a model. Here is what the author's own study found when it checked real sensor data at USGS stream gauges downstream of burned watersheds, using a test that only judges a model on days it has not seen.
-
-**Source.** Castellini (in preparation; corrected out-of-sample analysis, December 2026). All numbers are read by `pipeline/research_numbers.py` from `results/QA/corrected_threshold/` in the research repository (`oos_summary.json`, `shuffle_oos.json`, `postfire_by_gauge.csv`, `modelA_levels_by_gauge.csv`, `oos_run/`). None are typed by hand. The superseded in-sample numbers are never shown as findings.
-
-**What the app states** (wording finalized in Part 3, values filled from the script):
-- Typical (flow-adjusted) turbidity: no general change after fire at these gauges (pooled ratio and 95% interval from `oos_summary.json` → `levels.all_23`).
-- Spike days (days far above what flow and weather predict, judged against a threshold set on held-out data): the share rose at about half the gauges and fell or stayed flat at the rest; the average change per gauge has an interval that includes zero, and fake fire dates give similar changes (`postfire_23.cv`, placebo results).
-- Most post-fire spike days came from a few basins (share of spike days at the top three gauges, computed from `oos_run/`).
-- With this many gauges, the study could detect only rises of about the minimum detectable size (`mde`), so smaller effects cannot be ruled out.
-- The lesson: judging the model on days it was trained on made ordinary days look like spikes (share of held-out ordinary days above the old threshold, `reference_calibration`).
-
-**How it connects to the chain.** Steps 1 to 6 show a strong signal right below a burn. At the larger rivers where long-term sensors sit, more unburned water joins (step 3b), sediment is stored and released over years, and the signal becomes hard to separate from normal variability. The model and the measurements are not in conflict: the model's downstream dilution is exactly why a general signal is hard to detect at big-river gauges.
+**Change, December 13, 2026.** At the author's request the site no longer summarizes his research. The About page now describes the site and the modeling and links to the research repository (https://github.com/hcastellini/postfire-turbidity-western-us) in one line. The research numbers, `public/data/research.json`, `pipeline/research_numbers.py` and the preprint links were removed. Earlier versions are in the git history.
 
 ---
 
@@ -430,7 +416,6 @@ Run with `pipeline/reference_model.py` (the Python twin of the browser code).
 - **Browser code against the Python twin.** `tests/engine.test.js` runs the browser engine on the fixtures that `pipeline/export_fixtures.py` writes from `pipeline/reference_model.py` (real fires in each watershed, several years and storms) and requires the same ranges.
 - **Sanity tests.** No fire gives no change. Bigger and more severe fires give more erosion. Round fires centered at nine spots in each watershed, with mixed severity, give finite results, and every reporting point and every reach on the path below the burn is at or below the concentration just below the burn.
 - **In the browser.** At least three fires in each showcase watershed (drawn, placed and real MTBS perimeters), at desktop width and at phone widths (375 px emulated in the app's built-in browser, 500 px in Chrome), with every control and layer, keyboard use of sliders and dialogs, and the console checked for errors. Severity, storm and years move results in the expected direction. Load takes about 1 to 3 seconds on a recent laptop and 5 to 15 seconds on a slow one.
-- **Research numbers.** Every number in `public/data/research.json` was checked again against the files in `results/QA/corrected_threshold/` by a separate script, at the precision shown.
 
 ---
 

@@ -28,12 +28,10 @@ npm run dev
 
 The prepared data in `public/data/` is committed, so the site builds without the pipeline. To rebuild it, run the scripts in `pipeline/` in the order listed in [PROGRESS.md](PROGRESS.md). They download the raw data (USGS 3DEP, NLCD, SSURGO, MTBS, NHDPlus and others) into `raw/` and `work/`, which are not in the repository.
 
-## The research behind it
+## Where it came from
 
-The About page summarizes my study of wildfire and turbidity at USGS sensor gauges. Those numbers are preliminary results from a re-analysis in progress, read by `pipeline/research_numbers.py` from the analysis output, never typed by hand. Preprint: https://essopenarchive.org/doi/full/10.22541/essoar.15009901/v1 (additions coming soon). Code and data archive: https://doi.org/10.5281/zenodo.21743615
+The site grew out of my research on wildfire and stream turbidity in the western US: https://github.com/hcastellini/postfire-turbidity-western-us
 
 ## License
 
 The code and the text written for this site are under the MIT License (see [LICENSE](LICENSE)). The data come from public sources, mostly U.S. government data in the public domain, and keep their own terms. They are listed with their sources on the site's Credits page and in [MODEL.md](MODEL.md). Third-party software licenses are written to `dist/third-party-licenses.txt` at build time.
-
-Built with help from Claude Code.
