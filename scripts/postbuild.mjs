@@ -1,0 +1,22 @@
+// After `vite build`: copy MODEL.md into dist/ and write third-party-licenses.txt for every bundled package.
+import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = new URL('..', import.meta.url).pathname;
+copyFileSync(join(root, 'MODEL.md'), join(root, 'dist', 'MODEL.md'));
+
+const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
+const seen = new Map();
+function visit(name, from) {
+  let dir = join(from, 'node_modules', name);
+  if (!existsSync(dir)) dir = join(root, 'node_modules', name);
+  if (!existsSync(join(dir, 'package.json')) || seen.has(name)) return;
+  const p = JSON.parse(readFileSync(join(dir, 'package.json')));
+  const lf = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f));
+  seen.set(name, { version: p.version, license: typeof p.license === 'string' ? p.license : JSON.stringify(p.license), text: lf ? readFileSync(join(dir, lf), 'utf8') : '(no license file in package; see package.json)' });
+  for (const d of Object.keys(p.dependencies || {})) visit(d, dir);
+}
+for (const d of Object.keys(pkg.dependencies)) visit(d, root);
+const out = [...seen.entries()].sort().map(([n, v]) => `==== ${n}@${v.version} (${v.license}) ====\n\n${v.text.trim()}\n`).join('\n');
+writeFileSync(join(root, 'dist', 'third-party-licenses.txt'), `Third-party software bundled in this site\n\n${out}`);
+console.log(`postbuild: MODEL.md copied, ${seen.size} licenses written`);

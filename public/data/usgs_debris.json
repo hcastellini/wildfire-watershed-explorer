@@ -1,0 +1,414 @@
+{
+ "OR4417212223120200908": {
+  "ws": "mckenzie",
+  "file": "mckenzie/usgs_debris_OR4417212223120200908.json",
+  "fire": "Holiday Farm Fire",
+  "intensities": [
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40
+  ],
+  "n": 283,
+  "source": "U.S. Geological Survey, 2025, 2020 Post-Wildfire Debris-Flow Hazard Assessments, ScienceBase item 68bb430fd4be025329aa1c10 (public domain); likelihood model of Staley et al. 2017",
+  "comparison": [
+   {
+    "i15": 12,
+    "official_n": 283,
+    "official_pmax": 0.451093115726,
+    "official_share50": 0.0,
+    "official_n50": 0,
+    "app_n": 322,
+    "app_pmax": [
+     0.26882867011222483,
+     0.42208347075335684
+    ],
+    "app_n50": [
+     0,
+     0
+    ],
+    "app_share50": [
+     0.0,
+     0.0
+    ],
+    "matched": 248,
+    "matched_within": 0.8991935483870968,
+    "matched_within_strict": 0.4153225806451613,
+    "matched_median_app": [
+     0.11844445289013616,
+     0.1994581057013138
+    ],
+    "matched_median_official": 0.224071433803
+   },
+   {
+    "i15": 24,
+    "official_n": 283,
+    "official_pmax": 0.962220969838,
+    "official_share50": 0.6890459363957597,
+    "official_n50": 195,
+    "app_n": 322,
+    "app_pmax": [
+     0.8360124377713029,
+     0.9526439794942397
+    ],
+    "app_n50": [
+     118,
+     198
+    ],
+    "app_share50": [
+     0.36645962732919257,
+     0.6149068322981367
+    ],
+    "matched": 248,
+    "matched_within": 0.7459677419354839,
+    "matched_within_strict": 0.4153225806451613,
+    "matched_median_app": [
+     0.4050449442083732,
+     0.700699026273297
+    ],
+    "matched_median_official": 0.758740048674
+   },
+   {
+    "i15": 36,
+    "official_n": 283,
+    "official_pmax": 0.998734769461,
+    "official_share50": 0.8763250883392226,
+    "official_n50": 248,
+    "app_n": 322,
+    "app_pmax": [
+     0.9860507125629389,
+     0.9981984792098277
+    ],
+    "app_n50": [
+     198,
+     275
+    ],
+    "app_share50": [
+     0.6149068322981367,
+     0.8540372670807453
+    ],
+    "matched": 248,
+    "matched_within": 0.8225806451612904,
+    "matched_within_strict": 0.4153225806451613,
+    "matched_median_app": [
+     0.7752624332931456,
+     0.9565174441082465
+    ],
+    "matched_median_official": 0.9716297719665
+   }
+  ]
+ },
+ "OR4482112218820200816": {
+  "ws": "santiam",
+  "file": "santiam/usgs_debris_OR4482112218820200816.json",
+  "fire": "Beachie Creek Fire",
+  "intensities": [
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40
+  ],
+  "n": 140,
+  "source": "U.S. Geological Survey, 2025, 2020 Post-Wildfire Debris-Flow Hazard Assessments, ScienceBase item 68bb430fd4be025329aa1c10 (public domain); likelihood model of Staley et al. 2017",
+  "comparison": [
+   {
+    "i15": 12,
+    "official_n": 140,
+    "official_pmax": 0.507817963175,
+    "official_share50": 0.02142857142857143,
+    "official_n50": 3,
+    "app_n": 160,
+    "app_pmax": [
+     0.3251854727109949,
+     0.4886625632121471
+    ],
+    "app_n50": [
+     0,
+     0
+    ],
+    "app_share50": [
+     0.0,
+     0.0
+    ],
+    "matched": 130,
+    "matched_within": 1.0,
+    "matched_within_strict": 0.5538461538461539,
+    "matched_median_app": [
+     0.19069360020802484,
+     0.31190328327593264
+    ],
+    "matched_median_official": 0.2650471088355
+   },
+   {
+    "i15": 24,
+    "official_n": 140,
+    "official_pmax": 0.975696917367,
+    "official_share50": 0.7214285714285714,
+    "official_n50": 101,
+    "app_n": 160,
+    "app_pmax": [
+     0.8975152083630493,
+     0.9717851130031295
+    ],
+    "app_n50": [
+     91,
+     117
+    ],
+    "app_share50": [
+     0.56875,
+     0.73125
+    ],
+    "matched": 130,
+    "matched_within": 0.9153846153846154,
+    "matched_within_strict": 0.5538461538461539,
+    "matched_median_app": [
+     0.6767653927447725,
+     0.8856973720205106
+    ],
+    "matched_median_official": 0.8305887200835
+   },
+   {
+    "i15": 36,
+    "official_n": 140,
+    "official_pmax": 0.999360269229,
+    "official_share50": 0.9,
+    "official_n50": 126,
+    "app_n": 160,
+    "app_pmax": [
+     0.9937560172327101,
+     0.9991950518616779
+    ],
+    "app_n50": [
+     119,
+     148
+    ],
+    "app_share50": [
+     0.74375,
+     0.925
+    ],
+    "matched": 130,
+    "matched_within": 0.9,
+    "matched_within_strict": 0.5538461538461539,
+    "matched_median_app": [
+     0.9489883238003941,
+     0.9925071630385998
+    ],
+    "matched_median_official": 0.9852140344005
+   }
+  ]
+ },
+ "CO4060910587920200813": {
+  "ws": "poudre",
+  "file": "poudre/usgs_debris_CO4060910587920200813.json",
+  "fire": "Cameron Peak Fire",
+  "intensities": [
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40
+  ],
+  "n": 267,
+  "source": "U.S. Geological Survey, 2025, 2020 Post-Wildfire Debris-Flow Hazard Assessments, ScienceBase item 68bb430fd4be025329aa1c10 (public domain); likelihood model of Staley et al. 2017",
+  "comparison": [
+   {
+    "i15": 12,
+    "official_n": 267,
+    "official_pmax": 0.303379600881,
+    "official_share50": 0.0,
+    "official_n50": 0,
+    "app_n": 366,
+    "app_pmax": [
+     0.2668071373458076,
+     0.42349722056106903
+    ],
+    "app_n50": [
+     0,
+     0
+    ],
+    "app_share50": [
+     0.0,
+     0.0
+    ],
+    "matched": 226,
+    "matched_within": 0.9911504424778761,
+    "matched_within_strict": 0.26991150442477874,
+    "matched_median_app": [
+     0.09129847108255837,
+     0.1555919307273262
+    ],
+    "matched_median_official": 0.09694767236955
+   },
+   {
+    "i15": 24,
+    "official_n": 267,
+    "official_pmax": 0.877341084122,
+    "official_share50": 0.19850187265917604,
+    "official_n50": 53,
+    "app_n": 366,
+    "app_pmax": [
+     0.8331661351026968,
+     0.9531639438060012
+    ],
+    "app_n50": [
+     63,
+     178
+    ],
+    "app_share50": [
+     0.1721311475409836,
+     0.48633879781420764
+    ],
+    "matched": 226,
+    "matched_within": 0.7256637168141593,
+    "matched_within_strict": 0.26991150442477874,
+    "matched_median_app": [
+     0.27572537323307955,
+     0.5614873383132251
+    ],
+    "matched_median_official": 0.30296490829
+   },
+   {
+    "i15": 36,
+    "official_n": 267,
+    "official_pmax": 0.991559459468,
+    "official_share50": 0.5917602996254682,
+    "official_n50": 158,
+    "app_n": 366,
+    "app_pmax": [
+     0.9856188564511416,
+     0.9982294631556096
+    ],
+    "app_n50": [
+     193,
+     261
+    ],
+    "app_share50": [
+     0.5273224043715847,
+     0.7131147540983607
+    ],
+    "matched": 226,
+    "matched_within": 0.5929203539823009,
+    "matched_within_strict": 0.26991150442477874,
+    "matched_median_app": [
+     0.5905771989320359,
+     0.8989667701799624
+    ],
+    "matched_median_official": 0.6376322673735
+   }
+  ]
+ },
+ "NM3571810539920220406": {
+  "ws": "gallinas",
+  "file": "gallinas/usgs_debris_NM3571810539920220406.json",
+  "fire": "Hermit's Peak\u2013Calf Canyon Fire",
+  "intensities": [
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40
+  ],
+  "n": 93,
+  "source": "U.S. Geological Survey, 2025, 2022 Post-Wildfire Debris-Flow Hazard Assessments, ScienceBase item 68bb4323d4be025329aa1c18 (public domain); likelihood model of Staley et al. 2017",
+  "comparison": [
+   {
+    "i15": 12,
+    "official_n": 93,
+    "official_pmax": 0.28947251043,
+    "official_share50": 0.0,
+    "official_n50": 0,
+    "app_n": 110,
+    "app_pmax": [
+     0.17148799924266356,
+     0.28989659466471124
+    ],
+    "app_n50": [
+     0,
+     0
+    ],
+    "app_share50": [
+     0.0,
+     0.0
+    ],
+    "matched": 92,
+    "matched_within": 0.9891304347826086,
+    "matched_within_strict": 0.44565217391304346,
+    "matched_median_app": [
+     0.07211682297371155,
+     0.11252984417178102
+    ],
+    "matched_median_official": 0.110417270529
+   },
+   {
+    "i15": 24,
+    "official_n": 93,
+    "official_pmax": 0.862250070797,
+    "official_share50": 0.2903225806451613,
+    "official_n50": 27,
+    "app_n": 110,
+    "app_pmax": [
+     0.6176921297723517,
+     0.8627389275240285
+    ],
+    "app_n50": [
+     4,
+     32
+    ],
+    "app_share50": [
+     0.03636363636363636,
+     0.2909090909090909
+    ],
+    "matched": 92,
+    "matched_within": 0.7717391304347826,
+    "matched_within_strict": 0.44565217391304346,
+    "matched_median_app": [
+     0.18554278985182743,
+     0.3774663003181441
+    ],
+    "matched_median_official": 0.367463879946
+   },
+   {
+    "i15": 36,
+    "official_n": 93,
+    "official_pmax": 0.989709171781,
+    "official_share50": 0.7204301075268817,
+    "official_n50": 67,
+    "app_n": 110,
+    "app_pmax": [
+     0.9265352166173944,
+     0.9897719545400993
+    ],
+    "app_n50": [
+     32,
+     86
+    ],
+    "app_share50": [
+     0.2909090909090909,
+     0.7818181818181819
+    ],
+    "matched": 92,
+    "matched_within": 0.7717391304347826,
+    "matched_within_strict": 0.44565217391304346,
+    "matched_median_app": [
+     0.4003862295462136,
+     0.7435472951154101
+    ],
+    "matched_median_official": 0.730805100589
+   }
+  ]
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "decision": "standard",
+ "fit_years": [
+  0,
+  1
+ ],
+ "regions": {
+  "dry": {
+   "name": "Colorado Front Range (dry forest)",
+   "s": 0.0534,
+   "s_range": [
+    0.0276,
+    0.1193
+   ],
+   "n_fires": 5,
+   "n_groups": 15,
+   "standard_median_factor": 5.75,
+   "calibrated_median_factor": 0.34,
+   "calibrated_median_abs_factor": 7.73
+  },
+  "moist": {
+   "name": "Pacific Northwest and northern Rockies (moist forest)",
+   "s": 0.0618,
+   "s_range": [
+    0.0402,
+    0.1138
+   ],
+   "n_fires": 6,
+   "n_groups": 12,
+   "standard_median_factor": 12.24,
+   "calibrated_median_factor": 0.72,
+   "calibrated_median_abs_factor": 5.47
+  }
+ },
+ "downstream": [
+  {
+   "fire": "High Park",
+   "town": "Fort Collins",
+   "observed": [
+    276,
+    4200
+   ],
+   "standard": [
+    376,
+    2162
+   ],
+   "calibrated": [
+    26,
+    185
+   ],
+   "pass_standard": true,
+   "pass_calibrated": false
+  },
+  {
+   "fire": "Holiday Farm",
+   "town": "Eugene\u2013Springfield",
+   "observed": [
+    50,
+    500
+   ],
+   "standard": [
+    45,
+    376
+   ],
+   "calibrated": [
+    10,
+    43
+   ],
+   "pass_standard": true,
+   "pass_calibrated": false
+  }
+ ]
+}

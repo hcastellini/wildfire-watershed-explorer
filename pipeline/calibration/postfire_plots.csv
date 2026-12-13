@@ -1,0 +1,42 @@
+fire,region,severity,app_year,yield_t_ha,censored,source,page,note
+Bobcat,dry,high,0,7.6,,Benavides-Solorio & MacDonald 2005,465,summer 2000 mean of high-severity plots (0.76 kg/m2)
+Bobcat,dry,high,1,9.8,,Benavides-Solorio & MacDonald 2005,465,summer 2001 (0.98 kg/m2)
+Bobcat,dry,moderate,0,0.25,,Benavides-Solorio & MacDonald 2005,465,summer 2000 moderate-severity plots (0.025 kg/m2)
+Bobcat,dry,high,0,6.2,,Wagenbrenner et al. 2006,2999,control plots 2000 (Table III)
+Bobcat,dry,high,1,9.5,,Wagenbrenner et al. 2006,2999,control plots 2001
+Bobcat,dry,high,2,1.2,,Wagenbrenner et al. 2006,2999,control plots 2002
+Bobcat,dry,high,3,0.7,,Wagenbrenner et al. 2006,2999,control plots 2003
+Lower Flowers,dry,high,0,0.81,,Benavides-Solorio & MacDonald 2005,465,prescribed fire Nov 1999; the four high-severity plots in the recent prescribed fires are all at Lower Flowers (0.081 kg/m2)
+Lower Flowers,dry,moderate,0,0.14,,Benavides-Solorio & MacDonald 2005,465,summer 2000 (0.014 kg/m2)
+Lower Flowers,dry,moderate,1,3.0,,Benavides-Solorio & MacDonald 2005,466,summer 2001 (0.30 kg/m2)
+Dadd Bennett,dry,moderate,0,0.85,,Benavides-Solorio & MacDonald 2005,465,prescribed fire Jan 2000; summer 2000 (0.085 kg/m2)
+Dadd Bennett,dry,low,0,0.67,,Benavides-Solorio & MacDonald 2005,465,summer 2000 (0.067 kg/m2)
+Dadd Bennett,dry,moderate,1,0.025,below 0.05,Benavides-Solorio & MacDonald 2005,465,summer 2001 below 0.005 kg/m2; half the bound used
+Dadd Bennett,dry,low,1,0.025,below 0.05,Benavides-Solorio & MacDonald 2005,465,summer 2001 below 0.005 kg/m2; half the bound used
+Crosier Mountain,dry,high,1,0.03,below 0.06,Benavides-Solorio & MacDonald 2005,465,prescribed fire Sep 1998; summer 2000 below 0.006 kg/m2; half the bound used
+Hourglass,dry,high,5,0.03,below 0.06,Benavides-Solorio & MacDonald 2005,465,wildfire Jul 1994; summer 2000 below 0.006 kg/m2; half the bound used
+Hayman,dry,high,0,22.56,,Robichaud et al. 2013,83,control plots post-fire year 1 (sum of Table 5 cleanouts)
+Hayman,dry,high,1,3.60,,Robichaud et al. 2013,83,control plots post-fire year 2
+Hayman,dry,high,2,0.10,,Robichaud et al. 2013,83,control plots post-fire year 3
+Hayman,dry,high,3,0.17,,Robichaud et al. 2013,83,control plots post-fire year 4
+Hot Creek,moist,high,0,1.72,,Robichaud et al. 2013,84,control plots post-fire year 1 (sum of Table 6 cleanouts)
+Hot Creek,moist,high,1,0.62,,Robichaud et al. 2013,84,control plots post-fire year 2
+Hot Creek,moist,high,2,0.47,,Robichaud et al. 2013,84,control plots post-fire year 3
+Hot Creek,moist,high,3,0.57,,Robichaud et al. 2013,84,control plots post-fire year 4
+Myrtle Creek,moist,high,0,3.64,,Robichaud et al. 2013,84,control plots post-fire year 1 (sum of Table 7 cleanouts)
+Myrtle Creek,moist,high,1,0.49,,Robichaud et al. 2013,84,control plots post-fire year 2
+Myrtle Creek,moist,high,2,0.005,below 0.01,Robichaud et al. 2013,84,control plots post-fire year 3 measured 0; half the reporting limit used
+Myrtle Creek,moist,high,3,0.005,below 0.01,Robichaud et al. 2013,84,control plots post-fire year 4 measured 0; half the reporting limit used
+School,moist,high,0,1.33,,Robichaud et al. 2013,85,control plots post-fire year 1 (sum of Table 8 cleanouts)
+School,moist,high,1,0.25,,Robichaud et al. 2013,85,control plots post-fire year 2
+School,moist,high,2,0.06,,Robichaud et al. 2013,85,control plots post-fire year 3
+School,moist,high,3,0.045,,Robichaud et al. 2013,85,control plots post-fire year 4 (spring value below 0.01 counted as 0.005)
+Twin Lakes,moist,high,0,1.9,,Robichaud et al. 2008 (from Robichaud & Brown 2000),167,Table V
+Twin Lakes,moist,high,1,0.1,,Robichaud et al. 2008 (from Robichaud & Brown 2000),167,Table V
+Twin Lakes,moist,high,2,0.03,,Robichaud et al. 2008 (from Robichaud & Brown 2000),167,Table V
+North Twenty-five,moist,high,0,16,,Robichaud et al. 2008 (from Robichaud et al. 2006),167,Table V
+North Twenty-five,moist,high,1,0.7,,Robichaud et al. 2008 (from Robichaud et al. 2006),167,Table V
+North Twenty-five,moist,high,2,0.4,,Robichaud et al. 2008 (from Robichaud et al. 2006),167,Table V
+Valley Complex,moist,high,0,29,,Robichaud et al. 2008,167,Table V
+Valley Complex,moist,high,1,0.6,,Robichaud et al. 2008,167,Table V
+Valley Complex,moist,high,2,0.1,,Robichaud et al. 2008,167,Table V

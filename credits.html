@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Credits · What happens downstream when a watershed burns?</title>
+  <meta name="description" content="Data sources, open-source software and licenses used by this site." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z' fill='%23b9410e'/></svg>" />
+</head>
+<body>
+  <main id="main" class="page">
+    <h1>Credits</h1>
+    <p class="lede">This site runs entirely in your browser on open data and open-source software.</p>
+
+    <h2>Data</h2>
+    <table class="simple">
+      <thead><tr><th scope="col">What</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td>Elevation</td><td>USGS 3D Elevation Program (3DEP), 1 arc-second, via Microsoft Planetary Computer. Public domain.</td></tr>
+        <tr><td>Rivers, catchments, mean flow</td><td>NHDPlus Version 2 (US EPA and USGS), via the USGS Network-Linked Data Index. Public domain.</td></tr>
+        <tr><td>Rainfall erosivity (R)</td><td>Wieczorek, Jackson &amp; Schwarz 2018, USGS data release, doi:10.5066/F7765D7V. Public domain.</td></tr>
+        <tr><td>Soils (K factor)</td><td>USDA NRCS Soil Survey Geographic Database (SSURGO), via Soil Data Access. Public domain.</td></tr>
+        <tr><td>Land cover</td><td>National Land Cover Database 2011 and 2019 (USGS and MRLC). Public domain.</td></tr>
+        <tr><td>Burn severity and fire perimeters</td><td>Monitoring Trends in Burn Severity (USGS EROS and USDA Forest Service), via MRLC and the Forest Service Enterprise Data Warehouse. Public domain.</td></tr>
+        <tr><td>Stream gauges</td><td>USGS Water Data APIs. Public domain.</td></tr>
+        <tr><td>Rainfall frequency</td><td>NOAA Atlas 14, Precipitation Frequency Data Server (NOAA Hydrometeorological Design Studies Center). Public domain.</td></tr>
+        <tr><td>Town locations</td><td>US Census Bureau Gazetteer files. Public domain.</td></tr>
+        <tr><td>Base maps</td><td>USGS The National Map: topographic and imagery tiles. Public domain.</td></tr>
+        <tr><td>3D terrain and shaded relief</td><td>AWS Terrain Tiles (Registry of Open Data on AWS), built from USGS 3DEP and other open elevation data. Relief shading is drawn in your browser by MapLibre.</td></tr>
+        <tr><td>Research numbers</td><td>Castellini, corrected out-of-sample analysis of USGS sensor turbidity (December 2026, in preparation).</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Published sources for every equation and coefficient are listed under the "i" buttons in the sandbox and in <a href="MODEL.md">MODEL.md</a>.</p>
+
+    <h2>Software in the site</h2>
+    <table class="simple">
+      <thead><tr><th scope="col">Library</th><th scope="col">Used for</th><th scope="col">License</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/maplibre/maplibre-gl-js">MapLibre GL JS</a> 6.22</td><td>Interactive maps and 3D terrain</td><td>BSD-3-Clause</td></tr>
+        <tr><td><a href="https://github.com/JamesLMilner/terra-draw">Terra Draw</a> 1.40 and its MapLibre adapter 1.5</td><td>Drawing fires on the map</td><td>MIT</td></tr>
+        <tr><td><a href="https://github.com/Turfjs/turf">Turf.js</a> (@turf/area 7.5)</td><td>Area of a drawn fire</td><td>MIT</td></tr>
+        <tr><td><a href="https://github.com/geotiffjs/geotiff.js">geotiff.js</a> 3.0</td><td>Reading the cloud-optimized GeoTIFF layers</td><td>MIT</td></tr>
+        <tr><td><a href="https://github.com/proj4js/proj4js">proj4js</a> 2.23</td><td>Map projections (UTM to longitude and latitude)</td><td>MIT</td></tr>
+        <tr><td><a href="https://github.com/observablehq/plot">Observable Plot</a> 0.6 (with d3)</td><td>Recovery charts</td><td>ISC</td></tr>
+        <tr><td><a href="https://github.com/russellsamora/scrollama">Scrollama</a> 3.2</td><td>Scroll-driven story</td><td>MIT</td></tr>
+        <tr><td><a href="https://github.com/vitejs/vite">Vite</a> 8</td><td>Building the site (not shipped)</td><td>MIT</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Libraries bundled with these (for example pako, lerc, earcut and the d3 modules) use MIT, ISC, BSD, Apache-2.0, Zlib, Unlicense, 0BSD or CC0 licenses. Their full license texts are in <a href="third-party-licenses.txt">third-party-licenses.txt</a>.</p>
+
+    <h2>Software in the data pipeline</h2>
+    <p>Python: NumPy, SciPy, pandas, GeoPandas, Shapely, rasterio and GDAL, rio-cogeo, pysheds, Numba, pyproj, PyMuPDF and Pillow. All are open source (BSD, MIT, Apache-2.0 or AGPL for PyMuPDF, which was used only to read PDF sources and is not part of the site).</p>
+
+    <h2>Open-source projects learned from</h2>
+    <ul>
+      <li><a href="https://github.com/natcap/invest">InVEST</a> (Natural Capital Project, Apache-2.0): the slope-length and sediment-delivery equations were followed line by line from its SDR model and re-implemented for this site.</li>
+      <li>USGS pfdf (post-fire debris-flow hazard assessment software): the debris-flow model it implements was taken from its published source, Staley et al. 2016, because the pfdf code site could not be reached by automated tools.</li>
+      <li><a href="https://github.com/rogerlew/wepppy">wepppy / WEPPcloud</a> (University of Idaho, BSD-3-Clause): reviewed but not reused, because it runs the WEPP model on a server. <a href="https://wepp.cloud/weppcloud/">WEPPcloud</a> is the right tool for real post-fire erosion assessments.</li>
+      <li>Priority-flood flow routing (Barnes, Lehman &amp; Mulla 2014), re-implemented to route water across flat reservoir surfaces.</li>
+    </ul>
+
+    <h2>Built with</h2>
+    <p>Built with help from Claude Code. The science choices and interpretation are mine. (Hugo Castellini)</p>
+  </main>
+  <script type="module" src="/src/credits.js"></script>
+</body>
+</html>

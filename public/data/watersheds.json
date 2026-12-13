@@ -1,0 +1,148 @@
+[
+ {
+  "id": "mckenzie",
+  "name": "McKenzie River",
+  "state": "OR",
+  "center": [
+   -122.24754,
+   44.18339
+  ],
+  "bounds": [
+   -122.72717,
+   43.85824,
+   -121.76791,
+   44.50853
+  ],
+  "story": "In September 2020 the Holiday Farm Fire burned along the McKenzie River upstream of Eugene and Springfield.",
+  "area_km2": 2732,
+  "fires": [
+   {
+    "id": "OR4417212223120200908",
+    "name": "Holiday Farm Fire",
+    "year": 2020,
+    "file": "mtbs_OR4417212223120200908.tif",
+    "burned_km2_in_domain": 518.2,
+    "unburned_low_km2": 36.6,
+    "acres_total": 174243.0,
+    "severity_share": {
+     "low": 0.261,
+     "moderate": 0.336,
+     "high": 0.403
+    }
+   }
+  ]
+ },
+ {
+  "id": "santiam",
+  "name": "Little North Santiam River",
+  "state": "OR",
+  "center": [
+   -122.35838,
+   44.83878
+  ],
+  "bounds": [
+   -122.58524,
+   44.77732,
+   -122.13151,
+   44.90025
+  ],
+  "story": "The Beachie Creek Fire began in the Opal Creek area in August 2020 and exploded in the September wind event.",
+  "area_km2": 288,
+  "fires": [
+   {
+    "id": "OR4482112218820200816",
+    "name": "Beachie Creek Fire",
+    "year": 2020,
+    "file": "mtbs_OR4482112218820200816.tif",
+    "burned_km2_in_domain": 264.5,
+    "unburned_low_km2": 7.0,
+    "acres_total": 194483.0,
+    "severity_share": {
+     "low": 0.201,
+     "moderate": 0.188,
+     "high": 0.611
+    }
+   }
+  ]
+ },
+ {
+  "id": "gallinas",
+  "name": "Gallinas Creek",
+  "state": "NM",
+  "center": [
+   -105.43257,
+   35.72623
+  ],
+  "bounds": [
+   -105.55388,
+   35.6395,
+   -105.31125,
+   35.81297
+  ],
+  "story": "In spring 2022 the Hermit's Peak\u2013Calf Canyon Fire became the largest wildfire in New Mexico's recorded history.",
+  "area_km2": 198,
+  "fires": [
+   {
+    "id": "NM3571810539920220406",
+    "name": "Hermit's Peak\u2013Calf Canyon Fire",
+    "year": 2022,
+    "file": "mtbs_NM3571810539920220406.tif",
+    "burned_km2_in_domain": 162.2,
+    "unburned_low_km2": 33.3,
+    "acres_total": 351782.0,
+    "severity_share": {
+     "low": 0.475,
+     "moderate": 0.351,
+     "high": 0.174
+    }
+   }
+  ]
+ },
+ {
+  "id": "poudre",
+  "name": "Cache la Poudre River",
+  "state": "CO",
+  "center": [
+   -105.5567,
+   40.81185
+  ],
+  "bounds": [
+   -105.93003,
+   40.41375,
+   -105.18337,
+   41.20995
+  ],
+  "story": "The High Park Fire (2012) and Cameron Peak Fire (2020) both burned in the Poudre canyon above Fort Collins.",
+  "area_km2": 2732,
+  "fires": [
+   {
+    "id": "CO4058910540420120609",
+    "name": "High Park Fire",
+    "year": 2012,
+    "file": "mtbs_CO4058910540420120609.tif",
+    "burned_km2_in_domain": 182.8,
+    "unburned_low_km2": 46.6,
+    "acres_total": 90698.0,
+    "severity_share": {
+     "low": 0.383,
+     "moderate": 0.36,
+     "high": 0.257
+    }
+   },
+   {
+    "id": "CO4060910587920200813",
+    "name": "Cameron Peak Fire",
+    "year": 2020,
+    "file": "mtbs_CO4060910587920200813.tif",
+    "burned_km2_in_domain": 468.0,
+    "unburned_low_km2": 82.1,
+    "acres_total": 208743.0,
+    "severity_share": {
+     "low": 0.251,
+     "moderate": 0.288,
+     "high": 0.46
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn · What happens downstream when a watershed burns?</title>
+  <meta name="description" content="Short explainers on turbidity, post-fire erosion, dilution in big rivers and testing models on unseen data, plus the methods and a glossary." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z' fill='%23b9410e'/></svg>" />
+</head>
+<body>
+  <main id="main" class="page">
+    <h1>Learn</h1>
+    <p class="lede">Four short explainers, the methods behind every number, and a glossary.</p>
+    <ul class="toc">
+      <li><a href="#turbidity">What turbidity is</a></li>
+      <li><a href="#erosion">Why fire raises erosion</a></li>
+      <li><a href="#dilution">Why big rivers dilute the signal</a></li>
+      <li><a href="#testing">Testing models on unseen data</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ul>
+
+    <h2 id="turbidity">What turbidity is</h2>
+    <p>Turbidity is how cloudy water looks. A sensor shines light into the water and measures how much bounces off particles of clay, silt, ash and algae. It is reported in NTU or FNU (two nearly equivalent units). A clear mountain stream might read 1 or 2. Chocolate-milk floodwater can read in the thousands.</p>
+    <p>Suspended sediment concentration (SSC) is the weight of particles in a liter of water, in milligrams per liter. The two are closely related, but the link depends on particle size and color: fine clay and ash cloud water much more per gram than sand does. In this app, turbidity is estimated as SSC divided by 1.35 to 1.75, the range USGS measured on two Oregon rivers.</p>
+    <p>Drinking-water plants care about turbidity because particles shield germs from disinfection and clog filters. US rules require treated water to be at or below 0.3 NTU almost all the time. Every plant is designed for the range of water it usually gets. A plant built for a clear river can be overwhelmed when a burned watershed sends it muddy, ashy water.</p>
+
+    <h2 id="erosion">Why fire raises erosion</h2>
+    <p>On an unburned forest slope, rain lands on leaves, needles and a spongy layer of litter and duff. Water soaks in, and little soil moves. A severe fire burns that cover off and can leave the soil surface sealed with ash or water-repellent. Rain then hits bare soil, runs off quickly and carries soil with it.</p>
+    <p>The app uses the Revised Universal Soil Loss Equation (RUSLE): erosion equals rainfall energy times soil erodibility times slope times cover. Fire changes the cover term. Measured on burned plots, ground cover returns over a few years, and erosion falls with it. That is the recovery slider.</p>
+    <p>RUSLE is simple and widely used, and it runs high after fires. On burned plots in Colorado it predicted measured erosion poorly, and in this app its hillslope numbers are often several times what silt fences on real burned slopes caught. The erosion card shows the measured range beside it so you can compare.</p>
+
+    <h2 id="dilution">Why big rivers dilute the signal</h2>
+    <p>Imagine pouring a cup of mud into a bucket, then into a bathtub, then into a swimming pool. The amount of mud is the same, but the water gets less cloudy as the volume grows. Rivers work the same way. Right below a burn, a small creek can run thick with mud. Each tributary that joins brings water from unburned land, and the extra sediment is spread through more and more water.</p>
+    <p>That is why the sandbox reports the change at three places: just below the burn, at the next USGS gauge and at a town downstream. It may also be part of why the author's study did not detect a general change in typical turbidity at large-river sensor gauges after fire (see <a href="about.html">About the research</a>). Big rivers also store sediment on bars and floodplains and release it over years, which can smear out the signal.</p>
+
+    <h2 id="testing">How scientists test models on data they haven't seen</h2>
+    <p>A model can look great on the data used to build it and still fail on new data. It may have learned the quirks of those particular days instead of the real pattern. The fix is to hold some data back: fit the model on one part, then judge it only on the part it never saw. Doing this in turns, so every part is held out once, is called cross-validation.</p>
+    <p id="lesson-text">This mattered in the author's own study.</p>
+    <p>The models in this app have not been tested this way on the showcase watersheds. Where published measurements exist, the Methods section compares them with the app's numbers, and they do not always agree.</p>
+
+    <h2 id="methods">Methods</h2>
+    <p>Each step below has an "i" button in the sandbox with its equation, sources and limits. The complete document, with every coefficient, assumption and reference, is <a href="MODEL.md">MODEL.md</a> (plain text).</p>
+    <table class="simple">
+      <thead><tr><th scope="col">Step</th><th scope="col">Method</th><th scope="col">Main source</th></tr></thead>
+      <tbody>
+        <tr><td>1. Burn</td><td>Your drawing and severity choice, or MTBS satellite burn severity for a real fire</td><td>Eidenshink et al. 2007; Key &amp; Benson 2006</td></tr>
+        <tr><td>2. Hillslope erosion</td><td>RUSLE, A = R × K × LS × C, with C raised by the ground cover left after fire</td><td>Wischmeier &amp; Smith 1978; Renard et al. 1997</td></tr>
+        <tr><td>3. Sediment downstream</td><td>InVEST sediment delivery ratio, then extra sediment divided by NHDPlus mean flow along the river</td><td>Borselli et al. 2008; Hamel et al. 2015; McKay et al. 2012</td></tr>
+        <tr><td>4. Debris flows</td><td>USGS logistic model (M1) for drainages of 0.2 to 8 km², first two years only</td><td>Staley et al. 2016, 2017</td></tr>
+        <tr><td>5. Water treatment</td><td>Fire-added storm turbidity, levels set from treatment guidelines and post-fire case studies</td><td>Health Canada 2012; Hohner et al. 2016; NMED 2025</td></tr>
+        <tr><td>6. Fish stress</td><td>Severity-of-ill-effect score from concentration and duration (rough guide)</td><td>Newcombe &amp; Jensen 1996</td></tr>
+        <tr><td>7. Recovery</td><td>Bare soil falling with years since fire, by forest type</td><td>Benavides-Solorio &amp; MacDonald 2005; Robichaud et al. 2013</td></tr>
+        <tr><td>8. Checks against measurements</td><td>Burned-plot erosion, USGS sediment samples after three of the real fires, official USGS debris-flow assessments for four, and turbidity measured downstream of two</td><td>Robichaud et al. 2008, 2013; Wagenbrenner et al. 2006; Peterman-Phipps et al. 2026; USGS 2025; Hohner et al. 2016</td></tr>
+      </tbody>
+    </table>
+    <h3>How the app compares with measurements</h3>
+    <p>For the High Park Fire, the model's storm turbidity added at Fort Collins (a few hundred to about two thousand NTU for a 24 mm/h storm) overlaps the 276 to over 4,200 NTU measured in post-storm samples there. For the Holiday Farm Fire, the low end of the model's range at Eugene (about 45 NTU) is close to the 50 FNU level that Eugene's water utility reported was passed in eight storm events in the three years after the fire. The high end is probably too high. On hillslopes, RUSLE runs about 3 to 15 times higher than plot measurements in Colorado and far higher in western Oregon.</p>
+    <p>A version of RUSLE calibrated to burned-plot measurements matched the plots better on average, but it fell well below the turbidity measured downstream of both fires, so the app keeps standard RUSLE. The erosion "i" button shows both side by side. The debris-flow model was compared with the official USGS assessments of four of the real fires, and the sediment estimate with USGS samples taken after three of them. Both comparisons are under the "i" buttons. Details are in MODEL.md.</p>
+    <h3>What the app leaves out</h3>
+    <p>Gullies, debris-flow volumes, sediment settling in channels and reservoirs, ash chemistry, dissolved carbon, water temperature, and the many ways real storms differ from one design storm. These are why every result is a range and why this is a teaching tool, not a forecast.</p>
+
+    <h2 id="glossary">Glossary</h2>
+    <dl class="glossary">
+      <dt>Burn severity</dt><dd>How much a fire changed the vegetation and soil. Satellites map it from the change in a vegetation index before and after the fire (dNBR).</dd>
+      <dt>Debris flow</dt><dd>A fast-moving slurry of water, mud, rocks and logs, often started by intense rain on steep burned slopes.</dd>
+      <dt>dNBR</dt><dd>Differenced Normalized Burn Ratio: a satellite measure of burn severity. Higher means more severe.</dd>
+      <dt>Discharge (flow)</dt><dd>The volume of water passing a point each second, in cubic meters per second (m³/s).</dd>
+      <dt>Gauge</dt><dd>A USGS station that measures river height and flow, and at some sites turbidity.</dd>
+      <dt>Ground cover</dt><dd>Plants, litter, needles, wood and rock covering the soil surface. More cover means less erosion.</dd>
+      <dt>MTBS</dt><dd>Monitoring Trends in Burn Severity, a USGS and Forest Service program that maps large US fires (about 1,000 acres and up in the West) since 1984.</dd>
+      <dt>NHDPlus</dt><dd>A national map of US rivers and the land draining to each reach, with estimated mean flows.</dd>
+      <dt>NTU / FNU</dt><dd>Units of turbidity. Treated as equivalent in this app.</dd>
+      <dt>Recurrence interval</dt><dd>How often a storm of a given intensity happens on average at a place. A 10-year storm has about a 1 in 10 chance each year.</dd>
+      <dt>RUSLE</dt><dd>Revised Universal Soil Loss Equation, a USDA method for average yearly erosion from rain on slopes.</dd>
+      <dt>Sediment delivery ratio (SDR)</dt><dd>The share of loosened soil that reaches a stream instead of settling on the way.</dd>
+      <dt>Suspended sediment concentration (SSC)</dt><dd>The weight of particles carried in the water, in milligrams per liter.</dd>
+      <dt>Turbidity</dt><dd>How cloudy water is, measured by light scattered from particles.</dd>
+      <dt>Watershed</dt><dd>All the land that drains to one point on a river.</dd>
+    </dl>
+  </main>
+  <script type="module" src="/src/learn.js"></script>
+</body>
+</html>

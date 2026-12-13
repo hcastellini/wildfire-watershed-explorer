@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What happens downstream when a watershed burns?</title>
+  <meta name="description" content="Draw a fire on a real western watershed and see estimated effects on erosion, the river, a downstream water supply and fish. An educational tool with published methods and ranges." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z' fill='%23b9410e'/></svg>" />
+</head>
+<body>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <h1 id="hero-title">What happens downstream when a watershed burns?</h1>
+        <p>Draw a fire on a real western watershed and follow the chain: bare hillslopes, muddy streams, a town's water plant, and the fish downstream. Every sandbox result is a range from published methods.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-big" href="sandbox.html#draw=1">Draw a fire</a>
+          <a class="btn btn-big" href="#story">Read the story first</a>
+        </div>
+        <p class="small">Educational estimates only. Not for emergency or water-management decisions.</p>
+      </div>
+    </section>
+
+    <section class="story" id="story" aria-label="Story: the High Park Fire and the Cache la Poudre River">
+      <div class="story-map" id="story-map" role="img" aria-label="Map of the Cache la Poudre River watershed, Colorado, that changes as you scroll"></div>
+      <div class="story-steps" id="steps">
+        <div class="step" data-step="fire"><div class="step-card" id="s-fire"></div></div>
+        <div class="step" data-step="storm"><div class="step-card" id="s-storm"></div></div>
+        <div class="step" data-step="downstream"><div class="step-card" id="s-downstream"></div></div>
+        <div class="step" data-step="plant"><div class="step-card" id="s-plant"></div></div>
+        <div class="step" data-step="fish"><div class="step-card" id="s-fish"></div></div>
+        <div class="step" data-step="recovery"><div class="step-card" id="s-recovery"></div></div>
+      </div>
+    </section>
+
+    <section class="story-end">
+      <h2>Your turn</h2>
+      <p class="lede">Pick one of four real watersheds, draw a fire, and change the storm, the burn severity and the years since the fire.</p>
+      <p><a class="btn btn-primary btn-big" href="sandbox.html#draw=1">Draw a fire</a></p>
+      <p class="note">Or read how it works on the <a href="learn.html">Learn</a> page.</p>
+      <p class="note" id="research-links"></p>
+    </section>
+  </main>
+  <script type="module" src="/src/story.js"></script>
+</body>
+</html>

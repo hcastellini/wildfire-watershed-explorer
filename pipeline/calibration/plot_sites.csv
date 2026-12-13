@@ -1,0 +1,13 @@
+fire,state,lat,lon,location_source,slope_pct,length_m,geometry_source
+Bobcat,CO,40.45,-105.35,Wagenbrenner & Robichaud 2014 Table I,31,50,assumed: Benavides-Solorio & MacDonald 2005 mean slope 31% and plot lengths 27 to 130 m; Wagenbrenner & Robichaud 2014 Table III lengths 22 to 48 m
+Lower Flowers,CO,40.636,-105.528,geocoded Flowers Road (OpenStreetMap); approximate,31,50,assumed: Benavides-Solorio & MacDonald 2005 mean slope and lengths
+Dadd Bennett,CO,40.66,-105.575,geocoded between Dadd Gulch and Bennett Creek (OpenStreetMap); approximate,31,50,assumed: Benavides-Solorio & MacDonald 2005 mean slope and lengths
+Crosier Mountain,CO,40.432,-105.425,geocoded Crosier Mountain (OpenStreetMap); approximate,31,50,assumed: Benavides-Solorio & MacDonald 2005 mean slope and lengths
+Hourglass,CO,40.58,-105.63,approximate (Hourglass Reservoir area); approximate,31,50,assumed: Benavides-Solorio & MacDonald 2005 mean slope and lengths
+Hayman,CO,39.18,-105.36,Pierson 2013 Table 1; Wagenbrenner & Robichaud 2014 Table I,30,10,Robichaud et al. 2013 Table 1 (plot-weighted slope); Wagenbrenner & Robichaud 2014 Table III lengths 7 to 14 m
+Hot Creek,ID,43.76,-115.22,Pierson 2013 Table 1,45,14.4,Robichaud et al. 2013 Table 1 (control slope 45%; length from 72 m2 area at the Hayman length-to-width shape)
+Myrtle Creek,ID,48.72,-116.46,Pierson 2013 Table 1,60,8.2,Robichaud et al. 2013 Table 1 (control slope 60%; length from 23 m2 area)
+School,WA,46.22,-117.66,Pierson 2013 Table 1,65,26.9,Robichaud et al. 2013 Table 1 (control slope 65%; length from 250 m2 area)
+Twin Lakes,OR,45.117,-117.083,Robichaud & Brown 2000 (45 deg 7 min N; 117 deg 5 min W),36.7,48.6,Robichaud & Brown 2000 Table 1 (six plots: slope 20 to 60%; length = contributing area / fence length)
+North Twenty-five,WA,47.99,-120.34,Wagenbrenner & Robichaud 2014 Table I,41,8.5,Wagenbrenner & Robichaud 2014 Table III (slope 28 to 54%; length 8 to 9 m)
+Valley Complex,MT,45.91,-114.03,Pierson 2013 Table 1,56,17.5,Wagenbrenner & Robichaud 2014 Table III (slope 52 to 61%; length 17 to 18 m)

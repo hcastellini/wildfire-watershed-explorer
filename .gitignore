@@ -1,0 +1,12 @@
+# installed packages and build output (GitHub builds the site itself)
+node_modules/
+dist/
+# large downloads and intermediate files from the data pipeline (recreated by pipeline/)
+raw/
+work/
+# copyrighted source PDFs and local editor/app settings
+sources/
+.claude/
+.DS_Store
+*.log
+__pycache__/

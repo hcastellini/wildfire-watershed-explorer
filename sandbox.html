@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Draw a fire · What happens downstream when a watershed burns?</title>
+  <meta name="description" content="Draw a fire on a real watershed and see estimated erosion, river sediment, water-treatment difficulty, fish stress and recovery, as ranges from published methods." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z' fill='%23b9410e'/></svg>" />
+</head>
+<body>
+  <main id="main" class="sandbox">
+    <aside class="sandbox-panel" aria-label="Controls and results">
+      <section class="panel-section" aria-labelledby="h-ws">
+        <h2 id="h-ws">1. Watershed</h2>
+        <div class="field">
+          <label for="ws">Showcase watershed</label>
+          <select id="ws"></select>
+        </div>
+        <p class="hint" id="ws-note"></p>
+      </section>
+
+      <section class="panel-section" aria-labelledby="h-fire">
+        <h2 id="h-fire">2. Fire</h2>
+        <div class="draw-row">
+          <button class="btn btn-primary" id="btn-draw">Draw a fire</button>
+          <button class="btn" id="btn-place">Place a fire here</button>
+        </div>
+        <div class="field">
+          <label for="place-size">Size of a placed fire</label>
+          <select id="place-size">
+            <option value="1.5">Small (about 7 km²)</option>
+            <option value="3" selected>Medium (about 28 km²)</option>
+            <option value="6">Large (about 110 km²)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="real-fire">Or load a real past fire</label>
+          <select id="real-fire"><option value="">Choose a fire…</option></select>
+        </div>
+        <button class="btn btn-small" id="btn-clear" disabled>Clear fire</button>
+        <p class="hint" id="draw-hint">Tap or click to add corners of your fire on the map; click the first corner (or double-click) to finish. "Place a fire here" puts a round fire at the center of the map; move the map first with a finger, the mouse or the arrow keys.</p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel-section" aria-labelledby="h-ctl">
+        <h2 id="h-ctl">3. Conditions</h2>
+        <div class="field">
+          <span class="label" id="sev-label">Burn severity</span>
+          <div class="seg" role="group" aria-labelledby="sev-label" id="sev">
+            <button class="btn" data-sev="low" aria-pressed="false">Low</button>
+            <button class="btn" data-sev="moderate" aria-pressed="false">Moderate</button>
+            <button class="btn" data-sev="high" aria-pressed="false">High</button>
+            <button class="btn" data-sev="mixed" aria-pressed="true">Mixed</button>
+          </div>
+          <p class="hint" id="sev-hint"></p>
+        </div>
+        <div class="field">
+          <label for="storm">First storm: rain in its peak 15 minutes</label>
+          <select id="storm"></select>
+          <p class="hint" id="storm-hint"></p>
+        </div>
+        <div class="field">
+          <label for="years">Years since the fire: <output id="years-out" for="years">0 (first season)</output></label>
+          <input type="range" id="years" min="0" max="10" step="1" value="0" />
+        </div>
+      </section>
+
+      <section aria-labelledby="h-res">
+        <h2 id="h-res" class="sr-only">Results</h2>
+        <div class="cards" id="cards"><p class="empty-state">Draw a fire or load a real one to see results.</p></div>
+      </section>
+    </aside>
+
+    <div class="sandbox-map">
+      <div id="map" role="region" aria-label="Map of the watershed. Use arrow keys to move the map when it has focus."></div>
+      <button class="btn btn-small layers-btn" id="btn-layers" aria-expanded="false" aria-controls="layers">Layers</button>
+      <div class="layers-panel" id="layers" hidden></div>
+      <div class="map-legend" id="map-legend" hidden></div>
+    </div>
+  </main>
+  <script type="module" src="/src/sandbox.js"></script>
+</body>
+</html>
