@@ -358,6 +358,40 @@ Sediment yields on untreated high-severity plots across four western fires were 
 
 ---
 
+## Any watershed in the western US (December 13, 2026)
+
+**Plain words.** Besides the four showcase watersheds, the sandbox can build a watershed for any stream in the 11 western states (Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Utah, Washington, Wyoming) that drains 5 to 1,500 km². The browser downloads the same kinds of open data the pipeline uses and runs a JavaScript port of the pipeline's terrain step, then the same model (steps 1 to 7).
+
+**How a picked watershed is built** (`src/model/anywhere.js`, `sources.js`, `build.js`):
+
+1. The nearest NHDPlus flowline to the click (USGS NLDI `comid/position`), its drainage area (NHDPlus `totdasqkm`; outside 5 to 1,500 km² the app asks for another spot), its upstream basin polygon and upstream flowlines (NLDI), the flowline attributes including mean annual flow `qe_ma`, and the NHDPlus catchments (USGS water-data GeoServer).
+2. A 30 m UTM grid around the basin with a 1.5 km margin, as in `02_rasters.py`.
+3. Elevation: AWS Terrain Tiles (Terrarium encoding, zoom 12, about 30 m in the West, from USGS 3DEP), resampled bilinearly. The showcase watersheds use 3DEP 1 arc-second directly.
+4. Land cover: NLCD 2021 from the MRLC coverage service, nearest neighbour. For a real past fire the app switches to the NLCD year before it (2001, 2004, 2006, 2008, 2011, 2013, 2016 or 2019); fires before 2002 use 2001, which shows the land after them.
+5. Soils: SSURGO map-unit polygons from Soil Data Access (simplified to about 30 m), rasterized, with the same K rule as `02b_soils.py`. Pixels with no SSURGO polygon get the nearest surveyed map unit; the share is shown in the watershed note. With almost no survey the app refuses the spot.
+6. Rainfall erosivity: Wieczorek et al. (2018) `CAT_RF7100` per catchment, shipped as a compressed lookup (`pipeline/05_west_lookups.py`), × 17.02 for SI units.
+7. Forest type (Assumption A7): moist forest C and recovery curves if most of the basin lies in a moist EPA Level III ecoregion (Coast Range, Puget Lowland, Willamette Valley, Cascades, Blue Mountains, Northern Rockies, Idaho Batholith, Canadian Rockies, North Cascades, Klamath Mountains), dry otherwise. Shipped as a 0.02° grid.
+8. Terrain (`build.js`, a port of `03_terrain.py` and `04_export.py`): depressions filled with Priority-Flood+epsilon (Barnes et al. 2014) instead of pysheds, D8 steepest descent, the outlet snapped to the pixel within 1.5 km whose drainage best matches the NLDI basin, Horn slope, LS, the two connectivity rasters and the same encodings.
+9. Past fires: MTBS perimeters (Forest Service EDW, all years) covering at least 0.5 km² of the watershed, and burn severity from the MRLC MTBS annual mosaic for the fire's year, inside its perimeter, as in `02_rasters.py`.
+10. Gauges: USGS sites upstream on the network (NLDI) with daily discharge records (USGS Water Data API).
+
+**Check.** On Gallinas Creek, from the pipeline's own inputs, `build.js` reproduces the pipeline's watershed (area overlap above 97%) and its results for the Hermits Peak–Calf Canyon Fire within a few percent (`tests/build.test.js`, run locally because it needs `work/`). Built live from the public services by clicking each showcase gauge (December 13, 2026):
+
+| | Picked in the browser | Showcase (pipeline) |
+|---|---|---|
+| Gallinas, Hermits Peak–Calf Canyon: burned | 160 km² | 160 km² |
+| extra sediment to streams | 9,200 to 48,000 t/yr | 9,400 to 48,000 t/yr |
+| highest debris-flow chance | 60 to 85% | 62 to 86% |
+| Little North Santiam, Beachie Creek: burned | 270 km² | 260 km² |
+| extra sediment to streams | 110,000 to 660,000 t/yr | 120,000 to 670,000 t/yr |
+| highest debris-flow chance | 90 to 97% | 90 to 97% |
+
+The differences come from the coarser elevation tiles and a slightly different basin outline (NLDI basin against the pipeline's own delineation).
+
+**What is left out for picked watersheds.** There is no downstream town: results stop at the picked point, and water treatment is read as if a plant drew water there. NOAA Atlas 14 recurrence, the measured sediment and the official USGS debris-flow comparisons are only shown for the showcase watersheds. "Mixed" severity uses the average MTBS shares of the showcase fires.
+
+---
+
 ## Step 8. Research context (removed)
 
 **Change, December 13, 2026.** At the author's request the site no longer summarizes his research. The About page now describes the site and the modeling and links to the research repository (https://github.com/hcastellini/postfire-turbidity-western-us) in one line. The research numbers, `public/data/research.json`, `pipeline/research_numbers.py` and the preprint links were removed. Earlier versions are in the git history.
@@ -374,6 +408,7 @@ Sediment yields on untreated high-severity plots across four western fires were 
 | A4 | Storm sediment mixes into one day of mean annual flow; fish exposure 24 h | Simple, consistent dilution volume | Real pulses last hours (higher peaks) and storm runoff adds water (lower concentrations) |
 | A5 | One NOAA Atlas 14 location per watershed for recurrence intervals | Intensities vary little across one showcase watershed compared with other uncertainties | Recurrence label approximate |
 | A6 | Moist-forest recovery curve fitted to two fires' plot data; moderate and low curves scaled | Only high-severity plot data found for moist forests | Recovery speed in Oregon could be faster or slower |
+| A7 | Picked watersheds use the moist-forest settings when most of the basin is in a wet northwestern or northern Rocky Mountain EPA Level III ecoregion, dry otherwise | The two recovery curves and forest C values come from those two kinds of forest | Transitional forests (east-side Cascades, Sierra Nevada) get one curve or the other |
 | A8 | Forest C after fire = C before + Table 10's excess over full cover | Table 10 has no forest floor, so it never returns to undisturbed forest values | Erosion in later years slightly over- or underestimated; first-year results change by about 1% |
 | A9 | Debris flows after the first season: dNBR scaled by the share of bare soil still bare | Graber et al. 2026 use remeasured satellite severity; the app has no later images | Likelihood in later years could be off either way; recovery varies with weather |
 

@@ -166,6 +166,25 @@ export const INFO = {
     ],
     uncertainty: 'The storm sediment estimate and how long the muddy water lasts.',
   },
+  anywhere: {
+    title: 'A watershed you picked',
+    plain: 'When you pick a spot, the app finds the nearest stream, outlines all the land that drains to it, and downloads the same kinds of open data the showcase watersheds use. Then it runs the same steps in your browser: it fills small pits in the elevation map, traces how water flows from every 30 m square, and computes slope, erosion factors and how well each square connects to the streams. On a showcase watershed (Gallinas Creek) the browser version gives the same maps as the project\'s Python pipeline.',
+    equation: 'same model as the showcase watersheds (steps 1 to 7)\nforest settings: moist in wet northwestern and northern Rocky Mountain ecoregions, dry elsewhere',
+    sources: [
+      { text: 'Stream, watershed and catchment outlines, mean annual flow: NHDPlus Version 2 through the USGS Network-Linked Data Index and water-data GeoServer.', tag: AG },
+      { text: 'Elevation: terrain tiles on AWS Open Data (Mapzen/Tilezen), from USGS 3DEP in the US, about 30 m.', tag: AG },
+      { text: 'Land cover: NLCD (MRLC), 2021 or the year before a real fire. Soils: SSURGO through USDA Soil Data Access; gaps get the nearest surveyed soil. Rainfall erosivity: Wieczorek et al. 2018 catchment values.', tag: AG },
+      { text: 'Past fires: MTBS perimeters (USDA Forest Service) and burn-severity mosaics (MRLC).', tag: PR },
+      { text: 'Depression filling: Priority-Flood+epsilon, Barnes et al. 2014, Computers & Geosciences 62.', tag: PR },
+      { text: 'Moist or dry forest from EPA Level III ecoregions: moist in the Coast Range, Puget Lowland, Willamette Valley, Cascades, North Cascades, Klamath Mountains, Blue Mountains, Northern Rockies, Idaho Batholith and Canadian Rockies.', tag: AS },
+    ],
+    limits: [
+      'Land cover: NLCD 2021 for fires you draw; for a real past fire, the NLCD year before it (2001 to 2021). Fires before 2002 use 2001, which shows the land after them.',
+      'No downstream town: results stop at your point. Storm recurrence (NOAA Atlas 14) and the USGS comparisons are shown only for the showcase watersheds.',
+      '"Mixed" severity uses the average shares of the showcase fires.',
+    ],
+    uncertainty: 'The same as the showcase watersheds, plus coarser elevation and soil data in places.',
+  },
   recovery: {
     title: 'Recovery over the years',
     plain: 'Plants and fallen needles return, bare ground shrinks, and erosion drops back toward what it was before the fire. In the measurements the app uses, wetter forests regrow ground cover faster than dry ones. The slider moves the bare-ground share along curves measured on burned plots.',

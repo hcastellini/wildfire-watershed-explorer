@@ -128,9 +128,9 @@ function updateSevHint() {
   } else {
     sevButtons.forEach((b) => (b.disabled = false));
     if (state.severity === 'mixed' && state.meta) {
-      const f = state.meta.fires[state.meta.fires.length - 1];
-      const s = f.severity_share;
-      h.textContent = `Mixed uses the shares MTBS mapped for the ${f.name}: ${pct(s.low)} low, ${pct(s.moderate)} moderate, ${pct(s.high)} high, in a made-up pattern.`;
+      const f = state.meta.mixed || { name: `the ${state.meta.fires[state.meta.fires.length - 1].name}`, share: state.meta.fires[state.meta.fires.length - 1].severity_share };
+      const s = f.share;
+      h.textContent = `Mixed uses the shares MTBS mapped for ${f.name}: ${pct(s.low)} low, ${pct(s.moderate)} moderate, ${pct(s.high)} high, in a made-up pattern.`;
     } else h.textContent = '';
   }
 }
@@ -151,7 +151,9 @@ function updateStormHint() {
   const pf = state.meta && state.meta.pfds;
   $('#storm-hint').textContent = pf
     ? 'How often a storm this intense happens at the middle of this watershed, from NOAA Atlas 14.'
-    : 'NOAA Atlas 14 does not cover Oregon, so no recurrence is shown. In western Oregon, bursts above about 25 mm/h are uncommon.';
+    : state.meta && state.meta.custom
+      ? 'How often a storm this intense happens is shown only for the showcase watersheds (NOAA Atlas 14).'
+      : 'NOAA Atlas 14 does not cover Oregon, so no recurrence is shown. In western Oregon, bursts above about 25 mm/h are uncommon.';
 }
 $('#storm').addEventListener('change', (e) => { state.i15 = Number(e.target.value); compute(); });
 
@@ -167,7 +169,14 @@ $('#years').addEventListener('input', (e) => {
 
 // ---------------------------------------------------------------- watershed loading
 const wsSel = $('#ws');
-wsSel.innerHTML = index.map((w) => `<option value="${w.id}">${escapeHtml(w.name)}, ${w.state}</option>`).join('');
+wsSel.innerHTML = `<optgroup label="Showcase watersheds">${index.map((w) => `<option value="${w.id}">${escapeHtml(w.name)}, ${w.state}</option>`).join('')}</optgroup>`
+  + '<optgroup label="Your own"><option value="custom">Pick a spot anywhere in the western US</option></optgroup>';
+// "Mixed" severity in a picked watershed: the average MTBS shares of the showcase fires (Assumption A1)
+const MIXED = (() => {
+  const all = index.flatMap((w) => w.fires.map((f) => f.severity_share));
+  const avg = (k) => all.reduce((s, x) => s + x[k], 0) / all.length;
+  return { name: 'the showcase fires (average)', share: { low: avg('low'), moderate: avg('moderate'), high: avg('high') } };
+})();
 
 function status(msg, busy = false) { $('#status').innerHTML = busy ? `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(msg)}` : escapeHtml(msg); }
 
@@ -220,7 +229,7 @@ function setVectorLayers() {
   state.markers = [];
   const tEl = document.createElement('div');
   tEl.className = 'town-marker';
-  tEl.textContent = meta.town.name;
+  tEl.textContent = meta.custom ? 'Your point' : meta.town.name;
   state.markers.push(new maplibregl.Marker({ element: tEl, anchor: 'bottom' }).setLngLat(meta.town.lonlat).addTo(map));
   for (const g of meta.gauges) {
     const el = document.createElement('div');
@@ -253,11 +262,11 @@ async function setBurn(burn) {
 async function burnAndCompute(burn) {
   let s;
   if (burn.kind === 'drawn') {
-    s = await call({ type: 'burnPolygon', geometry: burn.geometry, severity: state.severity, seed: state.seed });
+    s = await call({ type: 'burnPolygon', geometry: burn.geometry, severity: state.severity, seed: state.seed }, (m) => status(m, true));
     burn.drawnKm2Total = turfArea({ type: 'Feature', geometry: burn.geometry, properties: {} }) / 1e6;
     burn.summary = s;
   } else {
-    s = await call({ type: 'burnFire', id: burn.id });
+    s = await call({ type: 'burnFire', id: burn.id }, (m) => status(m, true));
     burn.summary = s;
     const f = state.fires.features.find((x) => x.properties.fire_id === burn.id);
     if (f) {
@@ -265,6 +274,14 @@ async function burnAndCompute(burn) {
       map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 800 });
       draw.addFeatures([{ type: 'Feature', geometry: f.geometry.type === 'MultiPolygon' ? largestPart(f.geometry) : f.geometry, properties: { mode: 'polygon' } }]);
     }
+  }
+  if (s.nlcdYear && state.meta.nlcd_year !== s.nlcdYear) {
+    // a picked watershed switched land-cover year: redraw the whole-watershed layers that depend on it
+    state.meta.nlcd_year = s.nlcdYear;
+    for (const id of map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('lyr-'))) { map.removeLayer(id); map.removeSource(id); }
+    for (const [k, v] of Object.entries(state.layers)) { if (typeof v === 'string' && v.startsWith('blob:')) URL.revokeObjectURL(v); delete state.layers[k]; }
+    buildLayersPanel();
+    refreshRasterOverlays();
   }
   await compute();
 }
@@ -375,7 +392,7 @@ function renderCards(r) {
     <p class="sub">extra sediment reaching streams in a year. One ${state.i15} mm/h storm: ${range(r.storm, 'tonnes')}.</p>
     <table class="points"><thead><tr><th scope="col">Place</th><th scope="col">Storm day, mg/L added</th><th scope="col">Year average, mg/L added</th></tr></thead><tbody>${rows}</tbody></table>
     ${beyondNote}
-    ${r.townReached ? '' : `<p class="why">${escapeHtml(m.town.name)} is not downstream of this fire.</p>`}
+    ${r.townReached ? '' : `<p class="why">${m.custom ? 'Your point' : escapeHtml(m.town.name)} is not downstream of this fire.</p>`}
     ${measuredHtml}
     <p class="why">The year average spreads a year of extra sediment over every day. Rivers carry most of it on a few storm days, so typical days change much less. Sand settling in reservoirs and channels is left out.</p>`));
   // debris
@@ -398,15 +415,15 @@ function renderCards(r) {
   // treatment
   const town = r.points.find((p) => p.kind === 'town');
   const tp = town || r.points[r.points.length - 1];
-  html.push(card('treatment', `Water treatment${town ? ` at ${escapeHtml(m.town.name)}` : ''}`, `
+  html.push(card('treatment', `Water treatment${town ? ` at ${m.custom ? 'your point' : escapeHtml(m.town.name)}` : ''}`, `
     <p class="big">${levelRange(tp.treat, TREAT_LEVELS)}</p>
-    <p class="sub">The storm adds an estimated ${concRange(tp.ntu, 'NTU', tp.storm)} of turbidity ${town ? 'at the town' : 'at the last point downstream'}. Plants are designed for the water they usually get; above about 15 NTU some lose their margin, and above about 100 NTU even large plants can struggle or shut their intakes.</p>
+    <p class="sub">The storm adds an estimated ${concRange(tp.ntu, 'NTU', tp.storm)} of turbidity ${town ? (m.custom ? 'at your point, if a treatment plant drew water there' : 'at the town') : 'at the last point downstream'}. Plants are designed for the water they usually get; above about 15 NTU some lose their margin, and above about 100 NTU even large plants can struggle or shut their intakes.</p>
     <p class="why">Range driven by the storm sediment estimate and how sediment converts to turbidity.</p>`));
   // fish
   const out = r.points[0];
   html.push(card('fish', 'Fish stress (rough guide)', `
     <p class="big">${levelRange(out.fish, FISH_LEVELS)}</p>
-    <p class="sub">just below the burn, for ${FISH_HOURS} hours of storm-muddied water (severity ${range(out.sev, 'of 14')}).${town ? ` At ${escapeHtml(m.town.name)}: ${levelRange(town.fish, FISH_LEVELS)}.` : ''}</p>
+    <p class="sub">just below the burn, for ${FISH_HOURS} hours of storm-muddied water (severity ${range(out.sev, 'of 14')}).${town ? ` At ${m.custom ? 'your point' : escapeHtml(m.town.name)}: ${levelRange(town.fish, FISH_LEVELS)}.` : ''}</p>
     <p class="why">Fine sediment settling into spawning gravel, often the bigger harm, is not included.</p>`));
   // recovery
   html.push(card('recovery', 'Recovery', `<p class="sub">Extra sediment reaching streams, thousand tonnes per year (band: low to high). The dot marks the year on the slider.</p><div class="chart-slot" id="rec-chart"></div>`));
@@ -592,7 +609,7 @@ function buildLayersPanel() {
     <label><input type="checkbox" data-ov="kf"${state.overlays.kf ? ' checked' : ''}> Soil erodibility (K factor)</label>
     <div class="legend">US units; higher washes away more easily. SSURGO.${legendRamp(KF_LEGEND, (v) => v.toFixed(2))}</div>
     <label><input type="checkbox" data-ov="streams"${state.overlays.streams ? ' checked' : ''}> Streams and watershed boundary</label>
-    <div class="legend"><div class="row"><span class="swatch" style="background:#3d7bb0"></span>NHDPlus streams</div><div class="row"><svg width="14" height="4" aria-hidden="true"><path d="M0 2H14" stroke="#1d232a" stroke-width="2" stroke-dasharray="3 2"/></svg>Watershed above the gauge</div><div class="row"><span class="gauge-marker" style="width:9px;height:9px;margin:0 3px"></span>USGS gauge</div></div>`;
+    <div class="legend"><div class="row"><span class="swatch" style="background:#3d7bb0"></span>NHDPlus streams</div><div class="row"><svg width="14" height="4" aria-hidden="true"><path d="M0 2H14" stroke="#1d232a" stroke-width="2" stroke-dasharray="3 2"/></svg>Watershed above ${m.custom ? 'your point' : 'the gauge'}</div><div class="row"><span class="gauge-marker" style="width:9px;height:9px;margin:0 3px"></span>USGS gauge</div></div>`;
   p.querySelectorAll('input[name="basemap"]').forEach((i) => i.addEventListener('change', () => { state.basemap = i.value; setBasemap(map, i.value); }));
   p.querySelector('#lyr-terrain').addEventListener('change', (e) => setTerrain(e.target.checked));
   p.querySelectorAll('[data-ov]').forEach((i) => i.addEventListener('change', () => toggleOverlay(i.dataset.ov, i.checked)));
@@ -670,16 +687,103 @@ async function refreshRasterOverlays() {
 
 // remove a watershed's cached layers when switching
 const _load = loadWatershed;
-async function switchWatershed(ws) {
+async function switchWatershed(ws, at) {
   for (const id of map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('lyr-'))) { map.removeLayer(id); map.removeSource(id); }
   for (const [k, v] of Object.entries(state.layers)) { if (typeof v === 'string' && v.startsWith('blob:')) URL.revokeObjectURL(v); delete state.layers[k]; }
-  await _load(ws);
+  state.buildToken = (state.buildToken || 0) + 1; // a watershed still downloading is dropped
+  state.picking = false;
+  map.getCanvas().style.cursor = '';
+  $('#pick-box').hidden = ws !== 'custom';
+  if (ws === 'custom') await enterPick(at);
+  else await _load(ws);
+}
+
+// ---------------------------------------------------------------- any watershed in the western US
+function clearWatershedLayers() {
+  const empty = { type: 'FeatureCollection', features: [] };
+  for (const id of ['basin', 'streams']) if (map.getSource(id)) map.getSource(id).setData(empty);
+  (state.markers || []).forEach((m) => m.remove());
+  state.markers = [];
+}
+
+async function enterPick(at) {
+  state.ready = false; state.burn = null; state.pending = null; state.ws = 'custom'; state.meta = null;
+  draw.clear();
+  clearResults();
+  clearWatershedLayers();
+  $('#ws-note').textContent = '';
+  $('#btn-pick').hidden = true;
+  $('#real-fire').innerHTML = '<option value="">Pick a spot first</option>';
+  if (at) return buildAt(at[0], at[1]);
+  state.picking = true;
+  map.getCanvas().style.cursor = 'crosshair';
+  status('Click or tap a stream on the map to choose your watershed.');
+  map.fitBounds([[-124.8, 31.3], [-102, 49]], { padding: 20, duration: 800 });
+  history.replaceState(null, '', '#ws=custom');
+}
+
+map.on('click', (e) => {
+  if (state.picking && draw.getMode() !== 'polygon') buildAt(e.lngLat.lng, e.lngLat.lat);
+});
+$('#btn-pick').addEventListener('click', () => switchWatershed('custom'));
+
+async function buildAt(lon, lat) {
+  state.picking = false;
+  map.getCanvas().style.cursor = '';
+  const token = (state.buildToken = (state.buildToken || 0) + 1);
+  if (state.pickMarker) state.pickMarker.remove();
+  const el = document.createElement('div');
+  el.className = 'pick-marker';
+  state.pickMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+  status('Finding the nearest stream…', true);
+  let r;
+  try {
+    r = await call({ type: 'buildCustom', lon, lat, base: DATA, mixed: MIXED }, (msg) => { if (token === state.buildToken) status(msg, true); });
+  } catch (err) {
+    console.error(err);
+    if (token !== state.buildToken) return;
+    status('Downloading the data for that spot did not work (one of the public data services may be busy). Try again in a minute, or pick another spot.');
+    state.picking = true; map.getCanvas().style.cursor = 'crosshair';
+    return;
+  }
+  if (token !== state.buildToken) return;
+  state.pickMarker.remove(); state.pickMarker = null;
+  if (r.placeError) {
+    status(r.placeError);
+    state.picking = true; map.getCanvas().style.cursor = 'crosshair';
+    return;
+  }
+  const { meta } = r;
+  Object.assign(state, { ws: 'custom', meta, network: r.network, basin: r.basin, fires: r.fires, official: {} });
+  state.byI = new Map(r.network.features.map((f) => [f.properties.i, f]));
+  map.fitBounds([[meta.bounds[0], meta.bounds[1]], [meta.bounds[2], meta.bounds[3]]], { padding: 30, duration: 800 });
+  setVectorLayers();
+  const c = meta.checks, fires = meta.fires;
+  $('#ws-note').innerHTML = `${escapeHtml(meta.area_km2.toLocaleString('en-US'))} km² drain to your point. Ecoregion: ${escapeHtml(meta.ecoregion.name || '')}, so the app uses the ${meta.forest} forest settings ${infoButton('anywhere', 'how a picked watershed is built')}. `
+    + (fires.length ? `Past fires mapped by MTBS: ${fires.slice(0, 6).map((f) => `${escapeHtml(f.name)} (${f.year})`).join(', ')}${fires.length > 6 ? ` and ${fires.length - 6} more` : ''}.` : 'No large fires mapped by MTBS here since 1984.')
+    + (c.soilGapShare > 0.05 ? ` The detailed soil survey covers ${pct(1 - c.soilGapShare)} of it; the rest uses the nearest surveyed soil.` : '');
+  $('#real-fire').innerHTML = fires.length
+    ? `<option value="">Choose a fire…</option>` + fires.map((f) => `<option value="${f.id}">${escapeHtml(f.name)}, ${f.year} (MTBS)</option>`).join('')
+    : '<option value="">No large fires mapped here</option>';
+  $('#btn-pick').hidden = false;
+  fillStorms();
+  updateSevHint();
+  buildLayersPanel();
+  console.info(`[wwe] custom watershed built in ${r.seconds} s`, JSON.stringify(meta.checks));
+  status(`Ready. Built in ${Math.round(r.seconds)} s from public data.`);
+  state.ready = true;
+  if (state.pending) { const p = state.pending; state.pending = null; setBurn(p); }
+  state.layers = {};
+  refreshRasterOverlays();
+  history.replaceState(null, '', `#ws=custom&lon=${lon.toFixed(4)}&lat=${lat.toFixed(4)}`);
 }
 wsSel.onchange = () => switchWatershed(wsSel.value);
 
 window.addEventListener('resize', updateLegend);
 
 // start
-const startWs = params.get('ws') && index.some((w) => w.id === params.get('ws')) ? params.get('ws') : 'santiam';
+const pw = params.get('ws');
+const startWs = pw === 'custom' || (pw && index.some((w) => w.id === pw)) ? pw : 'santiam';
 wsSel.value = startWs;
-await switchWatershed(startWs);
+const at = params.has('lon') && params.has('lat') ? [Number(params.get('lon')), Number(params.get('lat'))] : null;
+await switchWatershed(startWs, at && at.every(Number.isFinite) ? at : undefined);

@@ -12,6 +12,8 @@ class NativeDeflateDecoder extends BaseDecoder {
 if (typeof DecompressionStream !== 'undefined') addDecoder([8, 32946], () => NativeDeflateDecoder, undefined, false);
 import proj4 from 'proj4';
 import { Engine } from './engine.js';
+import { buildAnywhere, fireSeverity, withLandCover, PlaceError } from './anywhere.js';
+import { preFireNlcd, NLCD_YEAR } from './sources.js';
 import { BURNABLE } from './core.js';
 import { colorErosion, NLCD_COLORS, SEV_COLORS, kfColor } from './colors.js';
 
@@ -147,8 +149,7 @@ function burnFromPolygon(geom, severity, seed) {
   }
   if (keep.length === 0) return { cls, box: null, drawnPixels: cells.length };
   if (severity === 'mixed') {
-    const f = ctx.meta.fires[ctx.meta.fires.length - 1];
-    const sh = f.severity_share;
+    const sh = mixedShare(ctx.meta);
     const noise = valueNoise(box, seed || 1);
     const vals = keep.map((i) => noise(i % W, Math.floor(i / W)));
     const sorted = Float32Array.from(vals).sort();
@@ -163,8 +164,42 @@ function burnFromPolygon(geom, severity, seed) {
   return { cls, box, drawnPixels: cells.length };
 }
 
+/** Severity mix for "Mixed": the showcase's latest real fire, or the average given for a picked watershed (A1). */
+function mixedShare(meta) {
+  return meta.mixed ? meta.mixed.share : meta.fires[meta.fires.length - 1].severity_share;
+}
+
+/** MTBS classes on the domain grid for a fire: shipped for showcase watersheds, fetched for picked ones. */
+async function fireClasses(id) {
+  if (!ctx.meta.custom) return readTif(`${ctx.base}/mtbs_${id}.tif`);
+  if (!ctx.fireCache.has(id)) {
+    const f = ctx.fires.features.find((x) => x.properties.fire_id === id);
+    const fm = ctx.meta.fires.find((x) => x.id === id);
+    ctx.fireCache.set(id, fireSeverity(ctx.meta, E.fdir0, f.geometry, fm.year));
+  }
+  return ctx.fireCache.get(id);
+}
+
+/**
+ * In a picked watershed, run the model on the land cover of the right NLCD year: the year before a real fire, the
+ * latest year (2021) for a drawn one. Engines are kept per year, so switching back is instant.
+ */
+async function useLandCover(year, progress) {
+  if (!ctx.meta.custom || ctx.year === year) return;
+  if (!ctx.engines.has(year)) {
+    progress(`Loading the ${year} land cover, from before the fire…`);
+    const arrays = await withLandCover(ctx.inputs, year);
+    const e = new Engine({ meta: ctx.meta, network: ctx.network, ...arrays });
+    e.fdir0 = arrays.fdir;
+    ctx.engines.set(year, e);
+  }
+  E = ctx.engines.get(year);
+  ctx.year = year;
+  recoveryCache = null;
+}
+
 async function burnFromFire(id) {
-  const m = await readTif(`${ctx.base}/mtbs_${id}.tif`);
+  const m = await fireClasses(id);
   const { W, H } = E;
   const cls = new Uint8Array(W * H);
   let c0 = W, r0 = H, c1 = 0, r1 = 0;
@@ -217,7 +252,7 @@ async function layerImage(name) {
   } else if (name === 'kf') {
     for (let j = 0; j < m; j++) if (E.kf[j] > 0) put(j, kfColor(E.kf[j] / 100));
   } else if (name.startsWith('mtbs:')) {
-    const mt = await readTif(`${ctx.base}/mtbs_${name.slice(5)}.tif`);
+    const mt = await fireClasses(name.slice(5));
     for (let i = 0; i < mt.length; i++) {
       const v = mt[i];
       if (v >= 1 && v <= 4) { const o = i * 4, c = SEV_COLORS[v]; rgba[o] = c[0]; rgba[o + 1] = c[1]; rgba[o + 2] = c[2]; rgba[o + 3] = 235; }
@@ -227,7 +262,7 @@ async function layerImage(name) {
 }
 
 // --- message handling ---------------------------------------------------------------------------
-async function handle(msg) {
+async function handle(msg, progress = () => {}) {
   switch (msg.type) {
     case 'load': {
       const { ws, base, meta, network } = msg;
@@ -243,16 +278,36 @@ async function handle(msg) {
       burnBox = null; burnCls = null;
       return { ok: true, pixels: E.m, loopFree: E.orderLen === E.m, timing: { ...timing } };
     }
+    case 'buildCustom': {
+      const t0 = performance.now();
+      let b;
+      try {
+        b = await buildAnywhere(msg, progress);
+      } catch (err) {
+        if (err instanceof PlaceError) return { placeError: err.message };
+        throw err;
+      }
+      const props = b.network.features.map((f) => f.properties);
+      E = new Engine({ meta: b.meta, network: props, ...b.arrays });
+      E.fdir0 = b.arrays.fdir;
+      const conv = proj4(b.meta.grid.proj4, 'WGS84');
+      ctx = { ws: 'custom', base: null, meta: b.meta, network: props, fires: b.fires, fireCache: new Map(), T: b.meta.grid.transform, toLonLat: (p) => conv.forward(p), toXY: (p) => conv.inverse(p),
+        inputs: b.inputs, engines: new Map([[NLCD_YEAR, E]]), year: NLCD_YEAR };
+      burnBox = null; burnCls = null; recoveryCache = null;
+      return { meta: b.meta, network: b.network, basin: b.basin, fires: b.fires, seconds: Math.round((performance.now() - t0) / 100) / 10, loopFree: E.orderLen === E.m };
+    }
     case 'burnPolygon': {
+      await useLandCover(NLCD_YEAR, progress);
       const { cls, box, drawnPixels } = burnFromPolygon(msg.geometry, msg.severity, msg.seed);
       burnCls = cls; burnBox = box; recoveryCache = null;
       const s = E.setBurn(cls);
-      return { ...s, drawnKm2: (drawnPixels * 900) / 1e6 };
+      return { ...s, drawnKm2: (drawnPixels * 900) / 1e6, nlcdYear: ctx.year || ctx.meta.nlcd_year };
     }
     case 'burnFire': {
+      if (ctx.meta.custom) await useLandCover(preFireNlcd(ctx.meta.fires.find((f) => f.id === msg.id).year), progress);
       const { cls, box } = await burnFromFire(msg.id);
       burnCls = cls; burnBox = box; recoveryCache = null;
-      return E.setBurn(cls);
+      return { ...E.setBurn(cls), nlcdYear: ctx.year || ctx.meta.nlcd_year };
     }
     case 'clear': {
       E.setBurn(new Uint8Array(E.W * E.H));
@@ -285,7 +340,7 @@ let recoveryCache = null;
 self.onmessage = async (e) => {
   const { id, msg } = e.data;
   try {
-    const result = await handle(msg);
+    const result = await handle(msg, (text) => self.postMessage({ id, progress: text }));
     self.postMessage({ id, result });
   } catch (err) {
     self.postMessage({ id, error: String((err && err.stack) || err) });

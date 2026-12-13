@@ -4,9 +4,10 @@ export function startWorker() {
   let seq = 0;
   const pending = new Map();
   w.onmessage = (e) => {
-    const { id, result, error } = e.data;
+    const { id, result, error, progress } = e.data;
     const p = pending.get(id);
     if (!p) return;
+    if (progress !== undefined) { if (p.onProgress) p.onProgress(progress); return; }
     pending.delete(id);
     if (error) p.reject(new Error(error)); else p.resolve(result);
   };
@@ -14,9 +15,9 @@ export function startWorker() {
     for (const p of pending.values()) p.reject(new Error(e.message || 'worker error'));
     pending.clear();
   };
-  return (msg) => new Promise((resolve, reject) => {
+  return (msg, onProgress) => new Promise((resolve, reject) => {
     const id = ++seq;
-    pending.set(id, { resolve, reject });
+    pending.set(id, { resolve, reject, onProgress });
     w.postMessage({ id, msg });
   });
 }

@@ -13,10 +13,14 @@
       <section class="panel-section" aria-labelledby="h-ws">
         <h2 id="h-ws">1. Watershed</h2>
         <div class="field">
-          <label for="ws">Showcase watershed</label>
+          <label for="ws">Watershed</label>
           <select id="ws"></select>
         </div>
         <p class="hint" id="ws-note"></p>
+        <div class="pick-box" id="pick-box" hidden>
+          <p class="hint">Click or tap a stream on the map. The app outlines the land that drains to that spot and downloads its elevation, land cover, soils and streams from public services. That takes about 20 seconds to a minute. Watersheds of 5 to 1,500 km² in the 11 western states.</p>
+          <button class="btn btn-small" id="btn-pick" hidden>Pick another spot</button>
+        </div>
       </section>
 
       <section class="panel-section" aria-labelledby="h-fire">
